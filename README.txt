@@ -23,6 +23,7 @@ Tampilan mengikuti berkas "Qira'ah Kids - Durusul Lughah Game UI":
   Lobby "Pilih Game" dengan kartu 5 mode, tombol START besar, layar briefing
   ("AYO MULAI!"), lalu layar bermain dengan tombol keluar (konfirmasi).
 - Tombol 3D, warna, ikon SVG, dan font mengikuti desain UI.
+- Pilih Bab kini ada di menu Pengaturan (ikon gerigi), bukan di Lobby.
 - Logika game, materi, pengenalan suara, skor, lencana, filter bab, dan
   penyimpanan progres TIDAK diubah. Pilihan bab tetap ada di Lobby.
 - Cache offline dinaikkan ke qiraah-kids-v4 agar tampilan baru langsung dipakai.

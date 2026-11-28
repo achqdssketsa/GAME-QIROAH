@@ -2207,11 +2207,6 @@ button, .k-display { font-family: 'Fredoka', 'Nunito', sans-serif; }
 
 /* Pilihan jawaban */
 .k-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.k-opts--3 { grid-template-columns: repeat(3, 1fr); gap: 8px; }
-.k-opts--3 .k-tile { font-size: 1.3rem; padding: 10px 4px; }
-.k-opt { direction: rtl; }
-.k-card--left { text-align: left; }
-.k-story-ar { font-size: 1.9rem; font-weight: 700; color: #881337; }
 .k-opt {
   padding: 14px 8px; border-radius: 16px; text-align: center; cursor: pointer;
   font-family: 'Noto Naskh Arabic', 'Amiri', serif; font-size: 1.6rem; font-weight: 700; color: #1E293B; line-height: 1.7;
@@ -2283,6 +2278,16 @@ button, .k-display { font-family: 'Fredoka', 'Nunito', sans-serif; }
   .k-icon-btn { width: 32px; height: 32px; }
 }
 
+/* v3.1: Pilih Bab dipindah ke Setelan */
+.k-audio-row { display: flex; justify-content: center; margin: 0 0 12px; }
+.k-audio-row .k-audio { font-size: 11px; }
+.k-set-block { background: #F8FAFC; border: 2px solid #F1F5F9; border-radius: 20px; padding: 12px; }
+.k-set-head { display: flex; align-items: center; gap: 8px; font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 15px; color: #1E293B; margin-bottom: 10px; }
+.k-set-head span:first-child { font-size: 20px; }
+.k-set-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.k-set-grid .k-chip-btn { white-space: normal; text-align: center; line-height: 1.3; font-size: 11px; padding: 8px 6px; width: 100%; }
+.k-set-block .k-chapter-desc { margin-top: 8px; }
+
   </style>
 </head>
 <body class="islamic-pattern">
@@ -2330,17 +2335,11 @@ button, .k-display { font-family: 'Fredoka', 'Nunito', sans-serif; }
         <span class="k-ar-pill">مَهَارَةُ الْقِرَاءَةِ</span>
       </div>
 
-      <section aria-label="Pilihan Bab Kitab" class="k-chapters">
-        <div class="k-chapters-top">
-          <span class="lbl">🎒 Pilih Bab</span>
-          <div id="audio-status-badge" class="k-audio">
+      <div class="k-audio-row"><div id="audio-status-badge" class="k-audio">
             <span id="audio-status-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
             <span id="audio-status-text">Suara &amp; Pelafalan (ar-SA) Aktif</span>
           </div>
-        </div>
-        <div id="chapter-filters" class="k-chapter-scroll"></div>
-        <p id="active-chapter-desc" class="k-chapter-desc"></p>
-      </section>
+        </div></div>
 
       <section aria-label="Mode Game" id="game-modes-grid" class="k-modes">
         <button type="button" data-mode="vocab" class="mode-btn k-mode k-mode--vocab" aria-pressed="false">
@@ -2482,7 +2481,12 @@ button, .k-display { font-family: 'Fredoka', 'Nunito', sans-serif; }
         <button type="button" data-close-modal="modal-pwa" class="btn-3d btn-white-3d k-x" aria-label="Tutup">✕</button>
       </div>
 
-      <button type="button" id="btn-install-pwa" class="hidden w-full items-center justify-center gap-2 btn-3d btn-3d-indigo text-white text-sm font-extrabold py-3 px-4 rounded-2xl cursor-pointer">
+      <div class="k-set-block">
+          <div class="k-set-head"><span aria-hidden="true">📚</span><span>Pilih Bab Kitab</span></div>
+          <div id="chapter-filters" class="k-set-grid"></div>
+          <p id="active-chapter-desc" class="k-chapter-desc"></p>
+        </div>
+        <button type="button" id="btn-install-pwa" class="hidden w-full items-center justify-center gap-2 btn-3d btn-3d-indigo text-white text-sm font-extrabold py-3 px-4 rounded-2xl cursor-pointer">
         <span aria-hidden="true">📲</span><span>Instal Aplikasi Sekarang</span>
       </button>
 
