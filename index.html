@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Qira'ah Kids • Durusul Lughah (v2). Satu file: cukup buka atau unggah file ini. -->
+<!-- Qira'ah Kids • Durusul Lughah (v3). Satu file: cukup buka atau unggah file ini. -->
 <html lang="id">
 <head>
   <meta charset="UTF-8">
@@ -1724,7 +1724,7 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Naskh+Arabic:wght@500;600;700&family=Scheherazade+New:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Fredoka:wght@500;600;700&family=Noto+Naskh+Arabic:wght@600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
 
   <style>
 /* Qira'ah Kids • gaya tambahan (CSS asli dari versi sebelumnya + game baru) */
@@ -1906,135 +1906,568 @@ body { font-family: 'Fredoka', sans-serif; }
       html { scroll-behavior: auto; }
     }
   </style>
+  <style id="ui-v3">
+/* =====================================================================
+   Qira'ah Kids v3 — lapisan tampilan mengikuti "Game UI"
+   (CSS biasa, tidak butuh internet / Tailwind CDN). Logika game tidak diubah.
+   ===================================================================== */
+html { scroll-behavior: smooth; }
+body.islamic-pattern {
+  font-family: 'Nunito', 'Fredoka', sans-serif;
+  background: linear-gradient(180deg, #E6F4FF 0%, #FFFDF5 45%, #FFF8E7 100%);
+  background-attachment: fixed;
+  color: #2B2D42;
+  min-height: 100dvh;
+  overflow-x: hidden;
+  -webkit-user-select: none;
+  user-select: none;
+}
+button, .k-display { font-family: 'Fredoka', 'Nunito', sans-serif; }
+
+/* Teks Arab */
+.ar-text {
+  font-family: 'Noto Naskh Arabic', 'Amiri', serif;
+  direction: rtl;
+  unicode-bidi: isolate;
+  line-height: 1.9;
+}
+.ar-display { font-size: clamp(2.1rem, 9vw, 2.6rem); line-height: 1.9; }
+.ar-sentence { font-size: clamp(1.7rem, 7.5vw, 2.1rem); line-height: 2; }
+
+/* ---------- Shell mobile-first ---------- */
+#app-shell {
+  width: 100%;
+  max-width: 448px;
+  min-height: 100dvh;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  background: linear-gradient(180deg, #E3F3FF 0%, #FFFDF7 50%, #FFF6DF 100%);
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, .25);
+  overflow-x: clip;
+}
+.k-cloud { position: absolute; pointer-events: none; background: rgba(255,255,255,.6); border-radius: 999px; filter: blur(1px); }
+.k-cloud-1 { top: 56px; left: -32px; width: 112px; height: 48px; }
+.k-cloud-2 { top: 96px; right: -24px; width: 96px; height: 40px; background: rgba(255,255,255,.5); }
+
+/* ---------- Tombol 3D ---------- */
+.btn-3d {
+  position: relative;
+  border: 0;
+  transition: transform .1s cubic-bezier(.34, 1.56, .64, 1), box-shadow .1s ease, filter .15s ease;
+}
+.btn-3d:hover { transform: none; filter: brightness(1.03); }
+.btn-3d:active:not(:disabled) {
+  transform: translateY(4px) scale(.98);
+  box-shadow: 0 1px 0 var(--shadow-color, rgba(0,0,0,.2)) !important;
+}
+.btn-3d-emerald { background: linear-gradient(180deg, #6CE00B 0%, #58CC02 100%); box-shadow: 0 5px 0 #46A302, 0 8px 16px rgba(88,204,2,.3); --shadow-color: #46A302; }
+.btn-3d-amber   { background: linear-gradient(180deg, #FFAA2B 0%, #FF9600 100%); box-shadow: 0 5px 0 #CC7800, 0 8px 16px rgba(255,150,0,.3); --shadow-color: #CC7800; }
+.btn-3d-indigo  { background: linear-gradient(180deg, #38C2FF 0%, #1CB0F6 100%); box-shadow: 0 5px 0 #1485BD, 0 8px 16px rgba(28,176,246,.25); --shadow-color: #1485BD; }
+.btn-3d-purple  { background: linear-gradient(180deg, #D99BFF 0%, #CE82FF 100%); box-shadow: 0 5px 0 #9D4EDD, 0 8px 16px rgba(157,78,221,.25); --shadow-color: #9D4EDD; }
+.btn-3d-rose    { background: linear-gradient(180deg, #FF8787 0%, #FF6B6B 100%); box-shadow: 0 5px 0 #E03131, 0 8px 16px rgba(255,107,107,.25); --shadow-color: #E03131; }
+.btn-white-3d   { background: #fff; border: 2px solid #E5E7EB; box-shadow: 0 4px 0 #D1D5DB; --shadow-color: #D1D5DB; }
+
+/* Tombol mikrofon merekam */
+@keyframes pulseRingV3 {
+  0%   { transform: scale(.97); box-shadow: 0 0 0 0 rgba(255,107,107,.7); }
+  70%  { transform: scale(1.02); box-shadow: 0 0 0 14px rgba(255,107,107,0); }
+  100% { transform: scale(.97); box-shadow: 0 0 0 0 rgba(255,107,107,0); }
+}
+.mic-listening {
+  animation: pulseRingV3 1.3s infinite;
+  background: linear-gradient(180deg, #FF6B6B 0%, #FA5252 100%) !important;
+  box-shadow: 0 5px 0 #C92A2A;
+}
+
+/* ---------- HUD atas ---------- */
+.k-hud {
+  position: sticky; top: 0; z-index: 30;
+  background: rgba(255,255,255,.92);
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+  border-bottom: 2px solid #E0F2FE;
+  padding: calc(10px + env(safe-area-inset-top, 0px)) 14px 10px;
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  box-shadow: 0 1px 2px rgba(0,0,0,.05);
+}
+.k-hud-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.k-avatar {
+  width: 42px; height: 42px; flex-shrink: 0; padding: 6px; border-radius: 16px;
+  background: linear-gradient(135deg, #D946EF, #9333EA 50%, #4F46E5);
+  border: 2px solid #fff; box-shadow: 0 4px 6px rgba(0,0,0,.12);
+  display: flex; align-items: center; justify-content: center;
+}
+.k-avatar svg { width: 100%; height: 100%; }
+.k-title-row { display: flex; align-items: center; gap: 6px; }
+.k-sub-row { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.k-title { font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 15px; line-height: 1.2; color: #1E1B4B; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.k-jilid { background: #FEF3C7; color: #92400E; font-size: 10px; font-weight: 800; padding: 2px 8px; border-radius: 999px; border: 1px solid #FCD34D; flex-shrink: 0; }
+.k-sub { font-size: 11px; font-weight: 700; color: #94A3B8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.k-hud-right { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+.k-pill-stat {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 4px 7px; border-radius: 12px; border: 2px solid;
+  font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 12px;
+}
+.k-pill-stat span:first-child { font-size: 14px; line-height: 1; }
+.k-stars  { background: #FFFBEB; border-color: #FCD34D; color: #78350F; }
+.k-streak { background: #FFF7ED; border-color: #FDBA74; color: #7C2D12; }
+.k-trophy { background: #FAF5FF; border-color: #D8B4FE; color: #581C87; cursor: pointer; }
+.k-icon-btn {
+  width: 34px; height: 34px; border-radius: 12px; flex-shrink: 0;
+  display: inline-flex; align-items: center; justify-content: center; color: #475569; cursor: pointer;
+}
+.k-icon-btn svg { width: 20px; height: 20px; }
+
+/* ---------- Lobby ---------- */
+.k-screen { animation: fadeSlideUpV3 .28s cubic-bezier(.22, 1, .36, 1); }
+@keyframes fadeSlideUpV3 { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+.k-lobby, .k-brief, .k-play { position: relative; z-index: 1; }
+.k-lobby { flex: 1; display: flex; flex-direction: column; padding: 10px 16px 112px; position: relative; }
+.k-lobby-head { display: flex; align-items: center; justify-content: space-between; padding: 0 4px; margin-bottom: 10px; }
+.k-lobby-head h2 { display: flex; align-items: center; gap: 8px; font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 16px; color: #1E1B4B; }
+.k-ar-pill { font-family: 'Noto Naskh Arabic', 'Amiri', serif; font-size: 14px; font-weight: 700; color: #4F46E5; background: rgba(255,255,255,.85); padding: 2px 12px; border-radius: 999px; border: 1px solid #E0E7FF; direction: rtl; }
+
+/* Pilihan bab (dipertahankan, gaya ringkas) */
+.k-chapters { background: rgba(255,255,255,.85); border: 2px solid #E0F2FE; border-radius: 24px; padding: 10px 12px 12px; margin-bottom: 18px; }
+.k-chapters-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.k-chapters-top .lbl { font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 13px; color: #1E1B4B; }
+.k-audio { display: inline-flex; align-items: center; gap: 6px; background: #ECFDF5; border: 2px solid #A7F3D0; color: #065F46; padding: 3px 10px; border-radius: 999px; font-size: 10px; font-weight: 800; }
+.k-chapter-scroll { display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 8px; -webkit-overflow-scrolling: touch; }
+.k-chip-btn {
+  white-space: nowrap; cursor: pointer; padding: 7px 12px; border-radius: 14px;
+  font-size: 12px; font-weight: 800; background: #fff; color: #475569;
+  border: 2px solid #E5E7EB; box-shadow: 0 3px 0 #D1D5DB; flex-shrink: 0;
+}
+.k-chip-btn.is-active { background: #FFD43B; color: #78350F; border-color: #F59F00; box-shadow: 0 3px 0 #D98100; }
+.k-chapter-desc { font-size: 11px; font-weight: 700; color: #64748B; line-height: 1.45; }
+
+/* Grid mode */
+.k-modes { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.k-mode {
+  --card-border-dark: #10B981;
+  position: relative; overflow: hidden; cursor: pointer; text-align: center;
+  border-radius: 28px; padding: 12px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  aspect-ratio: 1 / .98;
+  border: 3px solid var(--bc); border-bottom-width: 4px;
+  background: linear-gradient(180deg, var(--bg1), var(--bg2));
+  transition: all .25s cubic-bezier(.34, 1.56, .64, 1);
+  opacity: .95;
+}
+.k-mode:hover { opacity: 1; }
+.k-mode.is-selected {
+  transform: translateY(-4px) scale(1.04); opacity: 1; background: #fff;
+  box-shadow: 0 0 0 4px rgba(56,189,248,.7), 0 12px 24px -4px rgba(28,176,246,.32), 0 6px 0 var(--card-border-dark);
+}
+.k-mode.is-selected .k-mode-art { animation: floatSlowV3 2.2s ease-in-out infinite; }
+.k-mode-art { margin-top: 12px; margin-bottom: 2px; }
+.k-mode-art svg { width: 64px; height: 64px; filter: drop-shadow(0 4px 3px rgba(0,0,0,.12)); }
+.k-mode-ar { font-family: 'Noto Naskh Arabic', 'Amiri', serif; font-size: 18px; font-weight: 700; line-height: 1; color: var(--tx); direction: rtl; }
+.k-mode-name { font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 15px; color: #1E293B; line-height: 1.2; margin-top: 2px; }
+.k-mode-num {
+  position: absolute; top: 10px; left: 10px; background: rgba(255,255,255,.9); color: #334155;
+  font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 10px; padding: 2px 8px; border-radius: 999px; border: 1px solid #F1F5F9;
+}
+.k-mode-check {
+  position: absolute; top: 10px; right: 10px; width: 24px; height: 24px; border-radius: 999px;
+  background: #10B981; color: #fff; font-size: 12px; font-weight: 900;
+  display: none; align-items: center; justify-content: center; box-shadow: 0 0 0 2px #fff, 0 3px 6px rgba(0,0,0,.2);
+}
+.k-mode.is-selected .k-mode-check { display: flex; }
+.k-mode--wide { grid-column: span 2; flex-direction: row; justify-content: space-between; aspect-ratio: auto; padding: 12px 16px; text-align: left; }
+.k-mode--wide .k-mode-left { display: flex; align-items: center; gap: 12px; }
+.k-mode--wide .k-mode-art { margin: 0; }
+.k-mode--wide .k-mode-art svg { width: 80px; height: 60px; }
+.k-mode--wide .k-mode-num { position: static; font-size: 11px; padding: 4px 10px; border-color: #E9D5FF; color: #6B21A8; }
+.k-mode--wide .k-mode-check { position: static; }
+.k-mode--wide .k-mode-ar { font-size: 20px; }
+.k-mode--wide .k-mode-name { margin-top: 4px; }
+.k-mode--vocab    { --bc: #6EE7B7; --bg1: #ECFDF5; --bg2: #D1FAE5; --tx: #047857; --card-border-dark: #10B981; }
+.k-mode--sentence { --bc: #FCD34D; --bg1: #FFFBEB; --bg2: #FEF3C7; --tx: #B45309; --card-border-dark: #F59E0B; }
+.k-mode--reading  { --bc: #FDA4AF; --bg1: #FFF1F2; --bg2: #FFE4E6; --tx: #BE123C; --card-border-dark: #F43F5E; }
+.k-mode--image    { --bc: #7DD3FC; --bg1: #F0F9FF; --bg2: #E0F2FE; --tx: #0369A1; --card-border-dark: #0EA5E9; }
+.k-mode--pass     { --bc: #C084FC; --bg1: #F3E8FF; --bg2: #E0E7FF; --tx: #6B21A8; --card-border-dark: #9333EA; background: linear-gradient(90deg, #F3E8FF, #FAE8FF 50%, #E0E7FF); }
+.k-mode--pass.is-selected { background: #fff; }
+@keyframes floatSlowV3 { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+
+/* Dock START */
+.k-dock {
+  position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+  width: 100%; max-width: 448px; z-index: 20;
+  background: linear-gradient(to top, #FFFDF7, rgba(255,253,247,.95) 55%, transparent);
+  padding: 10px 16px calc(16px + env(safe-area-inset-bottom, 0px));
+}
+.k-start {
+  width: 100%; padding: 14px 16px; border-radius: 24px; color: #fff; cursor: pointer;
+  font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 20px; letter-spacing: .02em;
+  display: flex; align-items: center; justify-content: space-between;
+  background: linear-gradient(180deg, #6CE00B 0%, #58CC02 100%);
+  box-shadow: 0 5px 0 #46A302, 0 8px 16px rgba(88,204,2,.3); --shadow-color: #46A302;
+}
+.k-start-ico { width: 40px; height: 40px; border-radius: 16px; background: rgba(255,255,255,.25); display: flex; align-items: center; justify-content: center; font-size: 24px; flex-shrink: 0; }
+.k-start-label { padding: 0 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.k-start-play { width: 40px; height: 40px; border-radius: 16px; background: #fff; color: #059669; display: flex; align-items: center; justify-content: center; flex-shrink: 0; box-shadow: 0 1px 2px rgba(0,0,0,.1); }
+.k-start-play svg { width: 24px; height: 24px; fill: currentColor; margin-left: 2px; }
+
+/* ---------- Briefing ---------- */
+.k-brief { flex: 1; display: flex; flex-direction: column; justify-content: space-between; padding: 20px; }
+.k-brief-top { display: flex; align-items: center; justify-content: space-between; }
+.k-back { padding: 8px 14px; border-radius: 16px; font-size: 12px; font-weight: 800; color: #475569; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+.k-badge-purple { padding: 4px 12px; border-radius: 999px; font-size: 12px; font-weight: 800; background: #F3E8FF; color: #7E22CE; }
+.k-brief-card { margin: auto 0; background: #fff; border: 4px solid #FDE68A; border-radius: 32px; padding: 24px; text-align: center; box-shadow: 0 20px 25px -5px rgba(0,0,0,.1), 0 8px 10px -6px rgba(0,0,0,.1); }
+.k-brief-hero { width: 96px; height: 96px; margin: 0 auto 12px; border-radius: 24px; background: linear-gradient(135deg, #FEF3C7, #FEF08A); display: flex; align-items: center; justify-content: center; font-size: 60px; box-shadow: inset 0 2px 4px rgba(0,0,0,.08); animation: floatSlowV3 3s ease-in-out infinite; }
+.k-brief-ar { font-family: 'Noto Naskh Arabic', 'Amiri', serif; font-size: 24px; font-weight: 700; color: #4338CA; margin-bottom: 4px; }
+.k-brief-title { font-family: 'Fredoka', sans-serif; font-size: 24px; font-weight: 700; color: #1E293B; margin-bottom: 8px; }
+.k-brief-inst { font-size: 14px; font-weight: 700; color: #475569; line-height: 1.6; margin-bottom: 20px; }
+.k-brief-info { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; background: #F8FAFC; border: 2px solid #F1F5F9; border-radius: 16px; padding: 12px; }
+.k-brief-info > div:nth-child(2) { border-left: 1px solid #E2E8F0; border-right: 1px solid #E2E8F0; }
+.k-brief-info .l { font-size: 11px; font-weight: 700; color: #94A3B8; }
+.k-brief-info .v { font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 14px; color: #1E293B; margin-top: 2px; }
+.k-go {
+  width: 100%; padding: 16px; border-radius: 16px; color: #fff; cursor: pointer; margin-top: 16px;
+  font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 20px;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  background: linear-gradient(180deg, #FFAA2B 0%, #FF9600 100%);
+  box-shadow: 0 5px 0 #CC7800, 0 8px 16px rgba(255,150,0,.3); --shadow-color: #CC7800;
+}
+
+/* ---------- HUD saat bermain ---------- */
+.k-ghud {
+  position: sticky; top: 0; z-index: 30;
+  background: rgba(255,255,255,.95); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+  border-bottom: 2px solid #F1F5F9; box-shadow: 0 1px 2px rgba(0,0,0,.05);
+  padding: calc(10px + env(safe-area-inset-top, 0px)) 14px 10px;
+  display: flex; align-items: center; gap: 12px;
+}
+.k-ghud-x { width: 36px; height: 36px; border-radius: 12px; flex-shrink: 0; font-size: 16px; font-weight: 800; color: #64748B; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+.k-ghud-mid { flex: 1; min-width: 0; }
+.k-ghud-mode { font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 14px; color: #1E293B; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.k-ghud-chap { font-size: 11px; font-weight: 800; color: #94A3B8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.k-ghud-right { display: flex; gap: 6px; flex-shrink: 0; }
+
+/* ---------- Layar bermain ---------- */
+.k-play { flex: 1; display: flex; flex-direction: column; padding: 16px; }
+#game-stage { flex: 1; display: flex; flex-direction: column; justify-content: flex-start; scroll-margin-top: 80px; }
+
+/* Komponen dalam stage */
+.k-chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 999px; font-size: 11px; font-weight: 800; background: #F3E8FF; color: #7E22CE; border: 1px solid #E9D5FF; }
+.k-pill { padding: 6px 12px; border-radius: 12px; font-size: 12px; font-weight: 800; cursor: pointer; border: 0; }
+.k-pill-amber { background: #FEF3C7; color: #B45309; }
+.k-pill-slate { background: #F1F5F9; color: #475569; }
+.k-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+
+.k-card {
+  --c: #FDE68A;
+  background: #fff; border: 4px solid var(--c); border-radius: 32px; padding: 20px; text-align: center;
+  box-shadow: 0 10px 15px -3px rgba(0,0,0,.1), 0 4px 6px -4px rgba(0,0,0,.1);
+}
+.k-card > * + * { margin-top: 12px; }
+.k-card--emerald { --c: #A7F3D0; }
+.k-card--amber   { --c: #FDE68A; }
+.k-card--rose    { --c: #FECDD3; }
+.k-card--sky     { --c: #BAE6FD; }
+.k-card--purple  { --c: #D8B4FE; }
+.k-emoji-box {
+  display: inline-flex; align-items: center; justify-content: center; min-width: 96px; min-height: 96px; padding: 8px;
+  border-radius: 24px; background: #ECFDF5; box-shadow: inset 0 2px 4px rgba(0,0,0,.06);
+}
+.k-card--sky .k-emoji-box { background: linear-gradient(180deg, #F0F9FF, #EEF2FF); min-width: 112px; min-height: 112px; }
+.k-emoji-box .emoji-big { font-size: 3.75rem; line-height: 1.1; }
+.k-card--sky .k-emoji-box .emoji-big { font-size: 4.5rem; }
+.k-meaning { font-size: 12px; font-weight: 800; color: #4F46E5; }
+.k-ar-tag { display: inline-block; padding: 4px 14px; border-radius: 999px; background: #FEF3C7; border: 1px solid #FCD34D; color: #78350F; font-size: 1.1rem; font-weight: 700; }
+.k-hintbox { background: #FFFBEB; border: 1px solid #FDE68A; border-radius: 16px; padding: 10px 14px; font-size: 12px; font-weight: 700; color: #78350F; text-align: center; }
+.k-listen {
+  display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; border-radius: 16px; cursor: pointer;
+  background: #fff; border: 2px solid #E5E7EB; box-shadow: 0 4px 0 #D1D5DB; color: #4338CA; font-size: 12px; font-weight: 800;
+}
+.k-listen:active { transform: translateY(4px); box-shadow: 0 1px 0 #D1D5DB; }
+
+/* Panel suara */
+.k-voice { margin-top: 16px; background: rgba(255,255,255,.92); border: 2px solid #E0E7FF; border-radius: 24px; padding: 16px; text-align: center; }
+.k-voice > * + * { margin-top: 12px; }
+.k-voice .k-voice-prompt { font-size: 13px; font-weight: 800; color: #1E1B4B; }
+.k-voice .k-voice-hint { font-size: 12px; font-weight: 700; color: #64748B; }
+.k-voice-btns { display: flex; flex-direction: column; gap: 10px; }
+.k-mic { width: 100%; padding: 16px; border-radius: 16px; color: #fff; cursor: pointer; font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 17px; display: flex; align-items: center; justify-content: center; gap: 10px; }
+.k-sim { width: 100%; padding: 12px 16px; border-radius: 16px; cursor: pointer; background: #fff; border: 2px solid #FCD34D; box-shadow: 0 4px 0 #F59E0B; color: #92400E; font-size: 12px; font-weight: 800; display: flex; align-items: center; justify-content: center; gap: 8px; --shadow-color: #F59E0B; }
+.k-heard { background: #fff; border: 2px solid #C7D2FE; border-radius: 16px; padding: 12px; box-shadow: inset 0 2px 4px rgba(0,0,0,.05); }
+.k-heard .t { font-size: 10px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #818CF8; }
+.k-heard .ar-text { font-size: 1.7rem; font-weight: 700; color: #312E81; min-height: 2.5rem; }
+.k-feedback { border: 2px solid; border-radius: 16px; padding: 12px 14px; font-size: 12px; font-weight: 800; text-align: center; }
+.k-feedback.ok  { background: #D1FAE5; border-color: #6EE7B7; color: #064E3B; }
+.k-feedback.bad { background: #FEF3C7; border-color: #FCD34D; color: #78350F; }
+
+/* Banner jawaban */
+.k-banner { background: #ECFDF5; border: 2px solid #A7F3D0; border-radius: 20px; padding: 14px 16px; display: flex; flex-direction: column; gap: 12px; color: #064E3B; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+.k-banner .msg { font-size: 13px; font-weight: 800; line-height: 1.6; }
+.k-next { padding: 12px 18px; border-radius: 16px; color: #fff; cursor: pointer; font-size: 14px; font-weight: 700; align-self: stretch; text-align: center; }
+
+/* Pilihan jawaban */
+.k-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.k-opts--3 { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.k-opts--3 .k-tile { font-size: 1.3rem; padding: 10px 4px; }
+.k-opt { direction: rtl; }
+.k-card--left { text-align: left; }
+.k-story-ar { font-size: 1.9rem; font-weight: 700; color: #881337; }
+.k-opt {
+  padding: 14px 8px; border-radius: 16px; text-align: center; cursor: pointer;
+  font-family: 'Noto Naskh Arabic', 'Amiri', serif; font-size: 1.6rem; font-weight: 700; color: #1E293B; line-height: 1.7;
+  background: #fff; border: 2px solid #E5E7EB; box-shadow: 0 4px 0 #D1D5DB;
+  transition: transform .1s ease, box-shadow .1s ease;
+}
+.k-opt:active:not(:disabled) { transform: translateY(4px); box-shadow: 0 1px 0 #D1D5DB; }
+.k-opt:disabled { cursor: default; }
+.k-opt.opt-correct { background: #58CC02 !important; border-color: #46A302 !important; color: #fff !important; box-shadow: 0 4px 0 #46A302 !important; }
+.k-opt.opt-wrong   { background: #FFE4E6 !important; border-color: #FB7185 !important; color: #BE123C !important; box-shadow: 0 4px 0 #FB7185 !important; }
+.k-opt.is-dim { background: #F8FAFC; color: #94A3B8; opacity: .7; }
+.k-tile { padding: 12px 8px; border-radius: 16px; text-align: center; font-family: 'Noto Naskh Arabic', 'Amiri', serif; font-size: 1.6rem; font-weight: 700; background: #fff; border: 2px solid #E5E7EB; box-shadow: 0 4px 0 #D1D5DB; color: #1E293B; line-height: 1.7; }
+.k-tile.is-right { background: #ECFDF5; border-color: #10B981; color: #064E3B; box-shadow: 0 4px 0 #10B981; }
+.k-tile.is-dim { background: #F8FAFC; color: #94A3B8; opacity: .7; }
+.k-opt-label { text-align: center; font-size: 12px; font-weight: 800; color: #64748B; margin-bottom: 10px; }
+.k-blank { display: inline-block; min-width: 78px; padding: 2px 12px; margin: 0 4px; border-radius: 16px; border: 2px dashed #FBBF24; background: #FFFBEB; color: #D97706; }
+.k-blank.is-done { border: 2px solid #10B981; background: #10B981; color: #fff; box-shadow: 0 2px 4px rgba(0,0,0,.15); }
+
+/* Baris kisah */
+.k-line { padding: 14px; border-radius: 20px; border: 2px solid #F1F5F9; background: #fff; opacity: .7; transition: all .2s; }
+.k-line.is-current { background: #FFFBEB; border-color: #FBBF24; box-shadow: 0 4px 10px rgba(251,191,36,.25); opacity: 1; transform: scale(1.01); }
+.k-line.is-done { background: rgba(236,253,245,.8); border-color: #A7F3D0; opacity: .8; }
+.k-line-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+.k-tag { font-size: 11px; font-weight: 800; padding: 2px 10px; border-radius: 999px; background: #E2E8F0; color: #475569; }
+.k-line.is-current .k-tag { background: #F59E0B; color: #fff; }
+.k-line.is-done .k-tag { background: #10B981; color: #fff; }
+.k-dengar { font-size: 12px; font-weight: 800; color: #4F46E5; background: #EEF2FF; padding: 4px 10px; border-radius: 12px; cursor: pointer; border: 0; }
+.k-card--left .k-listen { align-self: flex-start; }
+.k-line .ar-text { text-align: right; }
+.k-trans { font-size: 12px; font-weight: 700; color: #64748B; padding-top: 4px; margin-top: 4px; border-top: 1px solid #E2E8F0; }
+.k-story-title h3 { font-weight: 700; color: #881337; }
+
+/* Kereta (mode 5) */
+.track-wood { background: linear-gradient(180deg, #E0F2FE 0%, #FFFBEB 100%) !important; border: 4px solid #D8B4FE !important; border-radius: 32px !important; box-shadow: 0 10px 15px -3px rgba(0,0,0,.1) !important; }
+.track-slot { background: rgba(255,255,255,.9); border-radius: 18px; }
+.k-train { position: relative; display: inline-block; font-size: 3.5rem; line-height: 1; animation: trainChugV3 .45s infinite ease-in-out; }
+.k-train .smoke { position: absolute; top: -8px; left: 8px; font-size: 1.5rem; animation: smokePuffV3 1.2s infinite ease-out; }
+.k-rail { width: 100%; height: 8px; background: rgba(146,64,14,.3); border-radius: 999px; margin: 8px 0; }
+@keyframes trainChugV3 { 0%, 100% { transform: translateY(0) rotate(0); } 25% { transform: translateY(-2px) rotate(-1deg); } 75% { transform: translateY(-1px) rotate(1deg); } }
+@keyframes smokePuffV3 { 0% { opacity: .9; transform: translate(0, 0) scale(.6); } 100% { opacity: 0; transform: translate(-24px, -22px) scale(1.5); } }
+.picture-card { background: #fff !important; border: 4px solid #FBBF24 !important; border-radius: 24px !important; box-shadow: 0 4px 6px rgba(0,0,0,.1) !important; max-width: 280px; margin-left: auto; margin-right: auto; }
+.timer-track { height: 12px; padding: 2px; background: #fff; border: 1px solid #E9D5FF; border-radius: 999px; }
+.k-card--sky .timer-track, .k-card .timer-track { background: #E2E8F0; border-color: transparent; }
+.win-banner { background: linear-gradient(90deg, #FDE68A, #FBCFE8, #BFDBFE) !important; }
+
+/* ---------- Modal ---------- */
+.k-modal { background: rgba(15,23,42,.5); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+.k-modal-card { background: #fff; width: 100%; max-width: 384px; border-radius: 32px; border: 4px solid #BAE6FD; padding: 20px; box-shadow: 0 25px 50px -12px rgba(0,0,0,.25); max-height: 92dvh; overflow-y: auto; animation: fadeSlideUpV3 .28s cubic-bezier(.22, 1, .36, 1); }
+.k-modal-card > * + * { margin-top: 14px; }
+.k-modal-card h3 { font-family: 'Fredoka', sans-serif !important; font-weight: 700; color: #1E293B; }
+.k-modal-card--rose { border-color: #FECDD3; max-width: 320px; text-align: center; }
+.k-x { width: 36px; height: 36px; border-radius: 12px; cursor: pointer; font-weight: 800; color: #64748B; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.k-modal-card .k-info { background: #F8FAFC; border: 2px solid #F1F5F9; border-radius: 16px; padding: 12px; }
+.k-btn-main { padding: 10px 18px; border-radius: 16px; color: #fff; font-weight: 700; font-size: 13px; cursor: pointer; }
+.k-btn-soft { padding: 8px 14px; border-radius: 12px; font-weight: 800; font-size: 12px; cursor: pointer; border: 0; background: #FFF1F2; color: #E11D48; }
+
+@media (prefers-reduced-motion: reduce) {
+  .k-screen, .k-modal-card, .k-brief-hero, .k-train, .k-train .smoke, .k-mode.is-selected .k-mode-art, .mic-listening { animation: none !important; }
+}
+
+/* Layar sempit (≤400px): HUD lebih ringkas agar judul tidak terpotong */
+@media (max-width: 400px) {
+  .k-hud { padding-left: 10px; padding-right: 10px; gap: 6px; }
+  .k-avatar { width: 38px; height: 38px; padding: 5px; border-radius: 14px; }
+  .k-title { font-size: 14px; }
+  .k-sub { display: none; }
+  .k-pill-stat { padding: 3px 6px; font-size: 11px; gap: 3px; border-radius: 11px; }
+  .k-hud-right { gap: 4px; }
+  .k-icon-btn { width: 32px; height: 32px; }
+}
+
+  </style>
 </head>
-<body class="islamic-pattern text-slate-800 min-h-screen flex flex-col selection:bg-indigo-100 selection:text-indigo-900">
+<body class="islamic-pattern">
 
   <div id="confetti-layer" aria-hidden="true"></div>
 
-  <!-- Header -->
-  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b-4 border-indigo-100 shadow-md">
-    <div class="max-w-5xl mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-3 min-w-0">
-        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500 text-white flex items-center justify-center shadow-lg border-2 border-white shrink-0 animate-float">
-          <span class="text-2xl leading-none" aria-hidden="true">🕌</span>
+  <div id="app-shell">
+    <div class="k-cloud k-cloud-1" aria-hidden="true"></div>
+    <div class="k-cloud k-cloud-2" aria-hidden="true"></div>
+
+    <!-- HUD utama (lobby & briefing) -->
+    <header id="main-hud" class="k-hud">
+      <div class="k-hud-left">
+        <div class="k-avatar" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M32 6 C30 9 30 12 32 14 C30.5 13 30 10.5 31 8.5 C29.5 10.5 30 13.5 32 14.5 C34 13.5 34.5 10.5 33 8.5 C34 10.5 33.5 13 32 14 Z" fill="#FFD43B"/><path d="M18 32 C18 20 32 15 32 15 C32 15 46 20 46 32 Z" fill="#FBBF24"/><rect x="10" y="24" width="6" height="32" rx="2" fill="#FDE68A"/><path d="M9 24 L13 17 L17 24 Z" fill="#F59E0B"/><rect x="48" y="24" width="6" height="32" rx="2" fill="#FDE68A"/><path d="M47 24 L51 17 L55 24 Z" fill="#F59E0B"/><rect x="16" y="32" width="32" height="24" rx="3" fill="#FEF3C7"/><path d="M26 56 V44 C26 40 38 40 38 44 V56 Z" fill="#7C3AED"/><circle cx="22" cy="40" r="2.2" fill="#7C3AED"/><circle cx="42" cy="40" r="2.2" fill="#7C3AED"/></svg></div>
+        <div style="min-width:0">
+          <div class="k-title-row"><h1 class="k-title">Qira'ah Kids</h1></div>
+          <div class="k-sub-row"><span class="k-sub">Durusul Lughah</span><span id="hud-jilid-badge" class="k-jilid">Jilid 1</span></div>
         </div>
-        <div class="min-w-0">
-          <div class="flex items-center gap-2 flex-wrap">
-            <h1 class="text-base sm:text-xl font-bold text-indigo-800 tracking-tight truncate">Qira'ah Kids • Durusul Lughah</h1>
-            <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 border border-amber-300 text-amber-800 shrink-0">🎙️ Voice PWA</span>
-          </div>
-          <p class="text-xs text-slate-500 font-medium truncate">Belajar Membaca Nyaring (مَهَارَةُ الْقِرَاءَةِ) • Jilid 1</p>
-        </div>
+      </div>
+      <div class="k-hud-right">
+        <div class="k-pill-stat k-stars" title="Total Bintang"><span aria-hidden="true">⭐</span><span id="stat-stars">0</span></div>
+        <div class="k-pill-stat k-streak" title="Jawaban benar beruntun"><span aria-hidden="true">🔥</span><span id="stat-streak">0</span></div>
+        <button type="button" id="btn-badges-modal" class="k-pill-stat k-trophy" title="Lihat Lencana"><span aria-hidden="true">🏆</span><span id="stat-badges">0</span></button>
+        <button type="button" id="btn-pwa-info" class="btn-3d btn-white-3d k-icon-btn" aria-label="Setelan &amp; Pasang App" title="Pasang App &amp; Pengaturan"><svg fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg></button>
+      </div>
+    </header>
+
+    <!-- HUD saat bermain -->
+    <header id="game-hud" class="k-ghud hidden">
+      <button type="button" id="btn-exit-game" class="btn-3d btn-white-3d k-ghud-x" aria-label="Keluar dari game">✕</button>
+      <div class="k-ghud-mid">
+        <div id="ghud-mode" class="k-ghud-mode">Mode Game</div>
+        <div id="ghud-chap" class="k-ghud-chap"></div>
+      </div>
+      <div class="k-ghud-right">
+        <div class="k-pill-stat k-stars"><span aria-hidden="true">⭐</span><span id="ghud-stars">0</span></div>
+        <div class="k-pill-stat k-streak"><span aria-hidden="true">🔥</span><span id="ghud-streak">0</span></div>
+      </div>
+    </header>
+
+    <!-- 1. LOBBY -->
+    <main id="screen-lobby" class="k-lobby k-screen">
+      <div class="k-lobby-head">
+        <h2><span aria-hidden="true">🎮</span><span>Pilih Game</span></h2>
+        <span class="k-ar-pill">مَهَارَةُ الْقِرَاءَةِ</span>
       </div>
 
-      <div class="flex items-center gap-2 sm:gap-2.5 flex-wrap">
-        <div class="flex items-center gap-1.5 bg-amber-100 border-2 border-amber-300 px-3.5 py-1.5 rounded-2xl" title="Total Bintang">
-          <span class="text-lg" aria-hidden="true">⭐</span>
-          <span id="stat-stars" class="text-sm sm:text-base font-bold text-amber-900">0</span>
+      <section aria-label="Pilihan Bab Kitab" class="k-chapters">
+        <div class="k-chapters-top">
+          <span class="lbl">🎒 Pilih Bab</span>
+          <div id="audio-status-badge" class="k-audio">
+            <span id="audio-status-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+            <span id="audio-status-text">Suara &amp; Pelafalan (ar-SA) Aktif</span>
+          </div>
         </div>
-        <div class="flex items-center gap-1.5 bg-orange-100 border-2 border-orange-300 px-3.5 py-1.5 rounded-2xl" title="Jawaban benar beruntun">
-          <span class="text-lg" aria-hidden="true">🔥</span>
-          <span id="stat-streak" class="text-sm sm:text-base font-bold text-orange-900">0</span>
-        </div>
-        <button type="button" id="btn-badges-modal" class="btn-3d inline-flex items-center gap-1.5 bg-purple-100 hover:bg-purple-200 border-2 border-purple-300 text-purple-900 px-3.5 py-1.5 rounded-2xl cursor-pointer" title="Lihat Lencana">
-          <span class="text-lg" aria-hidden="true">🏆</span>
-          <span id="stat-badges" class="text-sm sm:text-base font-bold">0</span>
+        <div id="chapter-filters" class="k-chapter-scroll"></div>
+        <p id="active-chapter-desc" class="k-chapter-desc"></p>
+      </section>
+
+      <section aria-label="Mode Game" id="game-modes-grid" class="k-modes">
+        <button type="button" data-mode="vocab" class="mode-btn k-mode k-mode--vocab" aria-pressed="false">
+          <span class="k-mode-num">#1</span>
+          <span class="k-mode-check" aria-hidden="true">✓</span>
+          <div class="k-mode-art" aria-hidden="true"><svg viewBox="0 0 80 80">
+            <circle cx="40" cy="40" r="36" fill="#D1FAE5"/>
+            <path d="M40 22 C30 22 22 30 22 42 C22 55 32 63 40 61 C48 63 58 55 58 42 C58 30 50 22 40 22 Z" fill="#EF4444"/>
+            <ellipse cx="32" cy="36" rx="4" ry="8" transform="rotate(-20 32 36)" fill="#FCA5A5" opacity="0.75"/>
+            <path d="M40 23 Q42 14 48 12" stroke="#78350F" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+            <path d="M41 18 Q51 12 55 20 Q47 24 41 18 Z" fill="#10B981"/>
+            <g transform="translate(46, 44)">
+              <circle cx="14" cy="14" r="13" fill="#2563EB" stroke="#FFFFFF" stroke-width="2.5"/>
+              <rect x="11" y="7" width="6" height="10" rx="3" fill="#FFFFFF"/>
+              <path d="M8 14 A6 6 0 0 0 20 14" stroke="#FFFFFF" stroke-width="2" fill="none" stroke-linecap="round"/>
+              <line x1="14" y1="20" x2="14" y2="23" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
+            </g>
+          </svg></div>
+          <div class="k-mode-ar">مُفْرَدَاتٌ</div>
+          <h3 class="k-mode-name">Mufradat</h3>
         </button>
-        <button type="button" id="btn-pwa-info" class="btn-3d btn-3d-indigo inline-flex items-center gap-1.5 text-white text-xs sm:text-sm font-bold px-3.5 py-2 rounded-2xl cursor-pointer" title="Pasang App & Pengaturan">
-          <span aria-hidden="true">📲</span>
-          <span>Pasang App</span>
+        <button type="button" data-mode="sentence" class="mode-btn k-mode k-mode--sentence" aria-pressed="false">
+          <span class="k-mode-num">#2</span>
+          <span class="k-mode-check" aria-hidden="true">✓</span>
+          <div class="k-mode-art" aria-hidden="true"><svg viewBox="0 0 80 80">
+            <circle cx="40" cy="40" r="36" fill="#FEF3C7"/>
+            <path d="M22 28 H35 A5 5 0 1 1 45 28 H56 V41 A5 5 0 1 1 56 51 V60 H22 V49 A5 5 0 1 0 22 39 Z" fill="#F59E0B" stroke="#FFFFFF" stroke-width="2.5" stroke-linejoin="round"/>
+            <circle cx="38" cy="44" r="4" fill="#FDE68A"/>
+            <circle cx="48" cy="36" r="3" fill="#FDE68A"/>
+          </svg></div>
+          <div class="k-mode-ar">جُمْلَةٌ</div>
+          <h3 class="k-mode-name">Lengkapi</h3>
         </button>
-      </div>
+        <button type="button" data-mode="reading" class="mode-btn k-mode k-mode--reading" aria-pressed="false">
+          <span class="k-mode-num">#3</span>
+          <span class="k-mode-check" aria-hidden="true">✓</span>
+          <div class="k-mode-art" aria-hidden="true"><svg viewBox="0 0 80 80">
+            <circle cx="40" cy="40" r="36" fill="#FFE4E6"/>
+            <path d="M18 30 Q29 26 40 32 Q51 26 62 30 V56 Q51 52 40 58 Q29 52 18 56 Z" fill="#FFFFFF" stroke="#F43F5E" stroke-width="3" stroke-linejoin="round"/>
+            <line x1="40" y1="32" x2="40" y2="58" stroke="#F43F5E" stroke-width="2.5"/>
+            <path d="M24 38 H34 M24 44 H34 M46 38 H56 M46 44 H56" stroke="#FDA4AF" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="M40 13 L42 18 L47 19 L43 22 L44 27 L40 24 L36 27 L37 22 L33 19 L38 18 Z" fill="#FBBF24"/>
+          </svg></div>
+          <div class="k-mode-ar">قِرَاءَةٌ</div>
+          <h3 class="k-mode-name">Baca Kisah</h3>
+        </button>
+        <button type="button" data-mode="image" class="mode-btn k-mode k-mode--image" aria-pressed="false">
+          <span class="k-mode-num">#4</span>
+          <span class="k-mode-check" aria-hidden="true">✓</span>
+          <div class="k-mode-art" aria-hidden="true"><svg viewBox="0 0 80 80">
+            <circle cx="40" cy="40" r="36" fill="#E0F2FE"/>
+            <rect x="18" y="22" width="38" height="32" rx="7" fill="#FFFFFF" stroke="#0EA5E9" stroke-width="3"/>
+            <circle cx="29" cy="32" r="4" fill="#FBBF24"/>
+            <path d="M22 50 L32 39 L40 46 L46 41 L52 50 Z" fill="#34D399"/>
+            <circle cx="53" cy="51" r="10" fill="#FEF08A" stroke="#0284C7" stroke-width="3"/>
+            <line x1="60" y1="58" x2="67" y2="65" stroke="#0284C7" stroke-width="4" stroke-linecap="round"/>
+          </svg></div>
+          <div class="k-mode-ar">تَخْمِينٌ</div>
+          <h3 class="k-mode-name">Tebak Gambar</h3>
+        </button>
+        <button type="button" data-mode="pass" class="mode-btn k-mode k-mode--pass k-mode--wide" aria-pressed="false">
+          <div class="k-mode-left">
+            <span class="k-mode-num">#5</span>
+            <div class="k-mode-art" aria-hidden="true"><svg viewBox="0 0 104 76">
+            <line x1="8" y1="28" x2="18" y2="28" stroke="#A855F7" stroke-width="3" stroke-linecap="round"/>
+            <line x1="4" y1="36" x2="16" y2="36" stroke="#C084FC" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="30" cy="16" r="5" fill="#FFFFFF" opacity="0.95"/>
+            <circle cx="21" cy="11" r="4" fill="#FFFFFF" opacity="0.75"/>
+            <rect x="30" y="21" width="8" height="12" rx="2" fill="#334155"/>
+            <rect x="52" y="23" width="26" height="26" rx="5" fill="#EF4444" stroke="#FFFFFF" stroke-width="2"/>
+            <rect x="58" y="28" width="14" height="10" rx="2" fill="#BAE6FD"/>
+            <rect x="26" y="33" width="32" height="18" rx="5" fill="#8B5CF6" stroke="#FFFFFF" stroke-width="2"/>
+            <polygon points="18,51 26,41 26,51" fill="#F59E0B"/>
+            <circle cx="34" cy="54" r="7" fill="#1E293B" stroke="#FBBF24" stroke-width="2.5"/>
+            <circle cx="52" cy="54" r="7" fill="#1E293B" stroke="#FBBF24" stroke-width="2.5"/>
+            <circle cx="70" cy="54" r="7" fill="#1E293B" stroke="#FBBF24" stroke-width="2.5"/>
+            <line x1="14" y1="63" x2="92" y2="63" stroke="#A855F7" stroke-width="3" stroke-linecap="round"/>
+          </svg></div>
+            <div>
+              <div class="k-mode-ar">قِطَارٌ</div>
+              <h3 class="k-mode-name">Kereta Cepat</h3>
+            </div>
+          </div>
+          <span class="k-mode-check" aria-hidden="true">✓</span>
+        </button>
+      </section>
+    </main>
+
+    <!-- Dock tombol START -->
+    <div id="lobby-dock" class="k-dock">
+      <button type="button" id="btn-start" class="btn-3d k-start">
+        <span id="dock-icon" class="k-start-ico" aria-hidden="true">🍎</span>
+        <span id="dock-label" class="k-start-label">START • Mufradat</span>
+        <span class="k-start-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>
+      </button>
     </div>
-  </header>
 
-  <main class="flex-1 max-w-5xl w-full mx-auto px-3 sm:px-6 py-5 sm:py-6 space-y-5">
-
-    <!-- Pilihan Bab -->
-    <section aria-label="Pilihan Bab Kitab" class="bg-white/95 backdrop-blur-md rounded-3xl p-4 sm:p-6 shadow-xl border-4 border-white space-y-4 relative overflow-hidden">
-      <div class="absolute -top-4 -right-4 text-6xl opacity-15 pointer-events-none select-none" aria-hidden="true">🌈</div>
-      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
-        <div>
-          <div class="inline-flex items-center gap-1.5 bg-indigo-100 text-indigo-700 px-3 py-0.5 rounded-full text-xs font-bold mb-1">
-            <span aria-hidden="true">🎒</span> Petualangan Membaca Arab
-          </div>
-          <h2 class="text-base sm:text-lg font-bold text-slate-800">Assalamu'alaikum, Sahabat! Pilih Bab Pelajaranmu:</h2>
-          <p id="active-chapter-desc" class="text-xs sm:text-sm text-slate-500 mt-0.5"></p>
-        </div>
-        <div id="audio-status-badge" class="inline-flex items-center gap-2 self-start md:self-auto bg-emerald-100 border-2 border-emerald-300 text-emerald-900 px-3.5 py-1.5 rounded-2xl text-xs font-bold shrink-0">
-          <span id="audio-status-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
-          <span id="audio-status-text">Suara & Pelafalan (ar-SA) Aktif</span>
-        </div>
+    <!-- 2. BRIEFING -->
+    <section id="screen-briefing" class="k-brief k-screen hidden">
+      <div class="k-brief-top">
+        <button type="button" id="btn-back-lobby" class="btn-3d btn-white-3d k-back"><span aria-hidden="true">⬅️</span><span>Ganti Game</span></button>
+        <span id="brief-badge" class="k-badge-purple">#1 • Jilid 1</span>
       </div>
-      <div id="chapter-filters" class="flex gap-2 overflow-x-auto pb-1.5 sm:flex-wrap"></div>
+      <div class="k-brief-card">
+        <div id="brief-icon" class="k-brief-hero" aria-hidden="true">🍎</div>
+        <div id="brief-ar" class="k-brief-ar">مُفْرَدَاتٌ</div>
+        <h2 id="brief-title" class="k-brief-title">Mufradat</h2>
+        <p id="brief-inst" class="k-brief-inst">Ucapkan kata Arabnya ke mikrofon!</p>
+        <div id="brief-info" class="k-brief-info"></div>
+      </div>
+      <div>
+        <button type="button" id="btn-go" class="btn-3d k-go"><span aria-hidden="true">🚀</span><span>AYO MULAI!</span></button>
+      </div>
     </section>
 
-    <!-- Pilihan Mode Game -->
-    <section aria-label="Mode Game" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
-      <button type="button" data-mode="vocab" class="mode-btn btn-3d group text-left p-4 rounded-3xl border-4 transition-all cursor-pointer">
-        <div class="flex items-center justify-between">
-          <span class="w-11 h-11 rounded-2xl bg-white/25 flex items-center justify-center text-2xl" aria-hidden="true">🍎</span>
-          <span class="mode-ar ar-text text-xl font-bold">مُفْرَدَاتٌ</span>
-        </div>
-        <div class="mt-2 font-bold text-sm sm:text-base">1. Mufradat &amp; Gambar</div>
-        <p class="mode-sub text-xs mt-0.5">Ucapkan frasa Arabnya ke mikrofon!</p>
-      </button>
-
-      <button type="button" data-mode="sentence" class="mode-btn btn-3d group text-left p-4 rounded-3xl border-4 transition-all cursor-pointer">
-        <div class="flex items-center justify-between">
-          <span class="w-11 h-11 rounded-2xl bg-amber-100 flex items-center justify-center text-2xl" aria-hidden="true">🧩</span>
-          <span class="mode-ar ar-text text-xl font-bold">جُمْلَةٌ مُفِيدَةٌ</span>
-        </div>
-        <div class="mt-2 font-bold text-sm sm:text-base">2. Lengkapi Kalimat</div>
-        <p class="mode-sub text-xs mt-0.5">Sebutkan kata yang tepat atau baca kalimatnya!</p>
-      </button>
-
-      <button type="button" data-mode="reading" class="mode-btn btn-3d group text-left p-4 rounded-3xl border-4 transition-all cursor-pointer">
-        <div class="flex items-center justify-between">
-          <span class="w-11 h-11 rounded-2xl bg-rose-100 flex items-center justify-center text-2xl" aria-hidden="true">📚</span>
-          <span class="mode-ar ar-text text-xl font-bold">قِرَاءَةٌ جَهْرِيَّةٌ</span>
-        </div>
-        <div class="mt-2 font-bold text-sm sm:text-base">3. Baca Kisah Nyaring</div>
-        <p class="mode-sub text-xs mt-0.5">Baca teks cerita kalimat demi kalimat!</p>
-      </button>
-
-      <button type="button" data-mode="image" class="mode-btn btn-3d group text-left p-4 rounded-3xl border-4 transition-all cursor-pointer">
-        <div class="flex items-center justify-between">
-          <span class="w-11 h-11 rounded-2xl bg-indigo-100 flex items-center justify-center text-2xl" aria-hidden="true">🖼️</span>
-          <span class="mode-ar ar-text text-xl font-bold">تَخْمِينُ الصُّوَرِ</span>
-        </div>
-        <div class="mt-2 font-bold text-sm sm:text-base">4. Tebak Gambar</div>
-        <p class="mode-sub text-xs mt-0.5">Lihat gambarnya, pilih kata Arab yang tepat!</p>
-      </button>
-
-      <button type="button" data-mode="pass" class="mode-btn btn-3d group text-left p-4 rounded-3xl border-4 transition-all cursor-pointer">
-        <div class="flex items-center justify-between">
-          <span class="w-11 h-11 rounded-2xl bg-purple-100 flex items-center justify-center text-2xl" aria-hidden="true">🚂</span>
-          <span class="mode-ar ar-text text-xl font-bold">قِرَاءَةُ الصُّوَرِ</span>
-        </div>
-        <div class="mt-2 font-bold text-sm sm:text-base">5. Baca Gambar Lewat</div>
-        <p class="mode-sub text-xs mt-0.5">Baca kata Arab sebelum gambarnya lewat!</p>
-      </button>
+    <!-- 3. BERMAIN -->
+    <section id="screen-game" class="k-play k-screen hidden">
+      <section id="game-stage" aria-live="polite"></section>
     </section>
-
-    <!-- Area Game -->
-    <section id="game-stage" aria-live="polite" class="bg-white/95 backdrop-blur-md rounded-3xl p-5 sm:p-8 shadow-xl border-4 border-white"></section>
-
-  </main>
-
-  <footer class="bg-white/80 backdrop-blur border-t-2 border-indigo-100 mt-6">
-    <div class="max-w-5xl mx-auto px-4 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500 font-medium">
-      <p>🌙 <strong class="text-indigo-700">Qira'ah Kids PWA</strong> • Belajar Membaca Bahasa Arab Menyenangkan &amp; Interaktif</p>
-      <p>⭐ Bintang &amp; lencana tersimpan otomatis di perangkat</p>
-    </div>
-  </footer>
+  </div>
 
   <!-- Modal Lencana -->
-  <div id="modal-badges" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
-    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-100 space-y-4">
+  <div id="modal-badges" class="fixed inset-0 z-50 hidden items-center justify-center k-modal p-4">
+    <div class="k-modal-card">
       <div class="flex items-center justify-between">
         <h3 class="text-lg font-extrabold text-slate-900 flex items-center gap-2"><span aria-hidden="true">🏅</span><span>Lencana Qira'ah Anak</span></h3>
-        <button type="button" data-close-modal="modal-badges" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 font-bold text-slate-600 cursor-pointer" aria-label="Tutup">✕</button>
+        <button type="button" data-close-modal="modal-badges" class="btn-3d btn-white-3d k-x" aria-label="Tutup">✕</button>
       </div>
       <p class="text-xs text-slate-500">Kumpulkan bintang dan jawaban beruntun untuk membuka lencana semangat belajar bahasa Arab!</p>
       <div id="badges-list" class="grid grid-cols-1 gap-2.5 max-h-80 overflow-y-auto pr-1"></div>
@@ -2042,14 +2475,14 @@ body { font-family: 'Fredoka', sans-serif; }
   </div>
 
   <!-- Modal Pasang App & Reset -->
-  <div id="modal-pwa" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
-    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-100 space-y-4">
+  <div id="modal-pwa" class="fixed inset-0 z-50 hidden items-center justify-center k-modal p-4">
+    <div class="k-modal-card">
       <div class="flex items-center justify-between">
         <h3 class="text-lg font-extrabold text-slate-900 flex items-center gap-2"><span aria-hidden="true">📲</span><span>Pasang App &amp; Pengaturan</span></h3>
-        <button type="button" data-close-modal="modal-pwa" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 font-bold text-slate-600 cursor-pointer" aria-label="Tutup">✕</button>
+        <button type="button" data-close-modal="modal-pwa" class="btn-3d btn-white-3d k-x" aria-label="Tutup">✕</button>
       </div>
 
-      <button type="button" id="btn-install-pwa" class="hidden w-full items-center justify-center gap-2 bg-brand-700 hover:bg-brand-800 text-white text-sm font-extrabold py-3 px-4 rounded-2xl shadow-md cursor-pointer">
+      <button type="button" id="btn-install-pwa" class="hidden w-full items-center justify-center gap-2 btn-3d btn-3d-indigo text-white text-sm font-extrabold py-3 px-4 rounded-2xl cursor-pointer">
         <span aria-hidden="true">📲</span><span>Instal Aplikasi Sekarang</span>
       </button>
 
@@ -2075,7 +2508,20 @@ body { font-family: 'Fredoka', sans-serif; }
 
       <div class="pt-2 flex items-center justify-between gap-2">
         <button type="button" id="btn-ask-reset" class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold cursor-pointer">Reset Progres</button>
-        <button type="button" data-close-modal="modal-pwa" class="px-4 py-2 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold cursor-pointer">Selesai</button>
+        <button type="button" data-close-modal="modal-pwa" class="btn-3d btn-3d-emerald k-btn-main">Selesai</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Konfirmasi Keluar Game -->
+  <div id="modal-exit" class="fixed inset-0 z-50 hidden items-center justify-center k-modal p-4">
+    <div class="k-modal-card k-modal-card--rose">
+      <div style="font-size:2.25rem" aria-hidden="true">🥺</div>
+      <h3 style="font-size:1.1rem">Yakin Mau Keluar?</h3>
+      <p style="font-size:12px;font-weight:700;color:#64748B">Kamu akan kembali ke menu Pilih Game. Bintang yang sudah didapat tetap tersimpan.</p>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <button type="button" id="btn-exit-stay" class="btn-3d btn-3d-emerald k-btn-main">Lanjut Main</button>
+        <button type="button" id="btn-exit-yes" class="btn-3d btn-white-3d k-btn-main" style="color:#E11D48">Keluar</button>
       </div>
     </div>
   </div>
@@ -2707,6 +3153,8 @@ function updateStatsUI() {
   $('#stat-stars').textContent = state.stars;
   $('#stat-streak').textContent = state.streak;
   $('#stat-badges').textContent = unlockedBadges().length;
+  const gs = $('#ghud-stars'); if (gs) gs.textContent = state.stars;
+  const gk = $('#ghud-streak'); if (gk) gk.textContent = state.streak;
 }
 
 function addStars(n) {
@@ -2737,7 +3185,7 @@ function markWrong() {
 function triggerConfetti(count = 26) {
   const layer = $('#confetti-layer');
   if (!layer) return;
-  const colors = ['#0d9488', '#f59e0b', '#10b981', '#3b82f6', '#ec4899'];
+  const colors = ['#FFD43B', '#58CC02', '#CE82FF', '#1CB0F6', '#FF6B6B'];
   for (let i = 0; i < count; i++) {
     const p = document.createElement('div');
     p.className = 'confetti-piece rounded-sm';
@@ -2912,30 +3360,31 @@ function passResolve(ok, feedbackText = '') {
 function voiceFeedbackHTML() {
   if (!S.voiceFeedback) return '';
   const f = S.voiceFeedback;
-  return `<div class="${f.ok ? 'bg-emerald-100 border-emerald-300 text-emerald-900' : 'bg-amber-100 border-amber-300 text-amber-950'} border-2 rounded-2xl p-3.5 text-xs sm:text-sm font-bold text-center">${f.ok ? '✅' : '💪'} ${esc(f.text)}</div>`;
+  return `<div class="k-feedback ${f.ok ? 'ok' : 'bad'}">${f.ok ? '✅' : '💪'} ${esc(f.text)}</div>`;
 }
 
 function voicePanelHTML({ prompt, simLabel }) {
   const showTranscript = S.isListening || S.liveTranscript;
+  const tone = ({ reading: 'btn-3d-emerald', pass: 'btn-3d-purple' })[state.mode] || 'btn-3d-indigo';
   return `
-    <div class="mt-6 bg-gradient-to-r from-sky-50 via-indigo-50/80 to-purple-50 border-2 border-indigo-200 rounded-3xl p-4 sm:p-5 space-y-4">
-      <div class="text-center space-y-1">
-        <p class="text-sm sm:text-base font-bold text-indigo-950">${prompt}</p>
-        <p class="text-xs text-slate-500">Tekan mikrofon lalu ucapkan dengan suara lantang &amp; ceria!</p>
+    <div class="k-voice">
+      <div>
+        <p class="k-voice-prompt">${prompt}</p>
+        <p class="k-voice-hint" style="margin-top:4px">Tekan mikrofon lalu ucapkan dengan suara lantang &amp; ceria!</p>
       </div>
-      <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
-        <button type="button" id="btn-mic" class="btn-3d w-full sm:w-auto inline-flex items-center justify-center gap-3 px-6 py-4 rounded-2xl font-bold text-sm sm:text-base cursor-pointer ${S.isListening ? 'bg-rose-500 text-white mic-listening' : 'btn-3d-indigo text-white'}">
-          <span class="text-2xl" aria-hidden="true">${S.isListening ? '⏹️' : '🎙️'}</span>
+      <div class="k-voice-btns">
+        <button type="button" id="btn-mic" class="btn-3d k-mic ${S.isListening ? 'mic-listening' : tone}">
+          <span style="font-size:1.5rem" aria-hidden="true">${S.isListening ? '⏹️' : '🎙️'}</span>
           <span>${S.isListening ? 'Mendengarkan... (ketuk untuk berhenti)' : 'Tekan & Ucapkan'}</span>
         </button>
-        <button type="button" id="btn-sim" class="btn-3d w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-3.5 rounded-2xl bg-white hover:bg-amber-50 text-amber-800 border-2 border-amber-300 text-xs sm:text-sm font-bold cursor-pointer" title="Untuk guru/orang tua atau bila mikrofon tidak tersedia">
+        <button type="button" id="btn-sim" class="btn-3d k-sim" title="Untuk guru/orang tua atau bila mikrofon tidak tersedia">
           <span>✨</span><span>${simLabel}</span>
         </button>
       </div>
       ${showTranscript ? `
-        <div class="bg-white border-2 border-indigo-200 rounded-2xl p-3.5 text-center space-y-2 shadow-inner">
-          <div class="text-[11px] font-bold uppercase tracking-wider text-indigo-400">Terdengar oleh mikrofon:</div>
-          <div class="ar-text text-2xl sm:text-3xl font-bold text-indigo-900 min-h-[2.5rem]">${esc(S.liveTranscript) || '...'}</div>
+        <div class="k-heard">
+          <div class="t">Terdengar oleh mikrofon:</div>
+          <div class="ar-text">${esc(S.liveTranscript) || '...'}</div>
         </div>` : ''}
       ${voiceFeedbackHTML()}
     </div>`;
@@ -2955,16 +3404,13 @@ function bindVoicePanel(stage, { onResult, onSim }) {
 
 function answeredBanner(messageHtml, nextId, nextLabel) {
   return `
-    <div class="bg-emerald-50 border-emerald-200 text-emerald-900 border-2 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm">
-      <div class="text-xs sm:text-sm font-bold leading-relaxed">${messageHtml}</div>
-      <button type="button" id="${nextId}" class="btn-3d btn-3d-indigo px-4 py-2.5 rounded-xl text-white text-xs sm:text-sm font-bold cursor-pointer shrink-0">${nextLabel}</button>
+    <div class="k-banner">
+      <div class="msg">${messageHtml}</div>
+      <button type="button" id="${nextId}" class="btn-3d btn-3d-emerald k-next">${nextLabel}</button>
     </div>`;
 }
 
-const chipHTML = (icon, text) => `
-  <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold bg-brand-50 text-brand-800 border border-brand-200">
-    <span>${icon}</span><span>${text}</span>
-  </span>`;
+const chipHTML = (icon, text) => `<span class="k-chip"><span>${icon}</span><span>${text}</span></span>`;
 
 /* ---------- MODE 1: MUFRADAT ---------- */
 function renderVocab(stage) {
@@ -2972,19 +3418,19 @@ function renderVocab(stage) {
   const it = S.vocab.cur;
   const svg = it.emoji ? `<div class="emoji-big" aria-hidden="true">${it.emoji}</div>` : (SVG_ART[it.svg] || SVG_ART.book);
   stage.innerHTML = `
-    <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+    <div class="k-bar">
       ${chipHTML('📘', `${esc(it.bab)} • Mufradat &amp; Isyarah (Qira'ah Jahriyyah)`)}
-      <button type="button" id="btn-hint" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 cursor-pointer">💡 Intip Bacaan &amp; Petunjuk</button>
+      <button type="button" id="btn-hint" class="k-pill k-pill-amber">💡 Intip Bacaan &amp; Petunjuk</button>
     </div>
-    <div class="bg-gradient-to-b from-emerald-50/70 via-amber-50/30 to-white border border-brand-200/80 rounded-3xl p-6 sm:p-8 text-center space-y-3">
-      <div class="animate-float">${svg}</div>
-      <div class="inline-block px-4 py-1 rounded-full bg-amber-100/90 border border-amber-300 text-amber-950 ar-text text-xl sm:text-2xl font-bold">${esc(it.question)}</div>
+    <div class="k-card k-card--emerald">
+      <div><div class="k-emoji-box animate-float">${svg}</div></div>
+      <div class="k-ar-tag ar-text">${esc(it.question)}</div>
       <div class="ar-text ar-display font-bold text-slate-900">${esc(it.targetPhrase)}</div>
-      <div class="text-sm sm:text-base font-extrabold text-brand-800">Arti: "${esc(it.meaning)}"</div>
+      <div class="k-meaning">Arti: "${esc(it.meaning)}"</div>
       <div class="pt-1 flex justify-center">
-        <button type="button" id="btn-speak" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-white hover:bg-brand-50 text-brand-800 border-2 border-brand-300 font-bold text-xs sm:text-sm cursor-pointer"><span aria-hidden="true">🔊</span><span>Dengarkan Contoh (ar-SA)</span></button>
+        <button type="button" id="btn-speak" class="k-listen"><span aria-hidden="true">🔊</span><span>Dengarkan Contoh (ar-SA)</span></button>
       </div>
-      <div id="hint-box" class="${S.vocab.hint ? '' : 'hidden'} max-w-lg mx-auto bg-amber-50 border border-amber-200 rounded-2xl p-3.5 text-xs sm:text-sm text-amber-900 font-medium">💡 <strong>Intip:</strong> ${esc(it.hint)}</div>
+      <div id="hint-box" class="${S.vocab.hint ? '' : 'hidden'} k-hintbox">💡 <strong>Intip:</strong> ${esc(it.hint)}</div>
     </div>
     ${S.vocab.answered ? '' : voicePanelHTML({ prompt: `Bacalah dengan suara lantang: "${esc(it.targetPhrase)}"`, simLabel: 'Simulasi Suara' })}
     <div class="mt-5">
@@ -3025,29 +3471,29 @@ function renderSentence(stage) {
   const full = `${s.before}${s.answer}${s.after}`;
   const a = S.sentence.answered;
   stage.innerHTML = `
-    <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+    <div class="k-bar">
       ${chipHTML('🧩', `${esc(s.bab)} • Jumlah Mufidah (Tamrinat)`)}
-      <button type="button" id="btn-hint" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 cursor-pointer">💡 Intip Bacaan &amp; Petunjuk</button>
+      <button type="button" id="btn-hint" class="k-pill k-pill-amber">💡 Intip Bacaan &amp; Petunjuk</button>
     </div>
-    <div class="bg-gradient-to-b from-amber-50/40 to-white border border-amber-200/80 rounded-3xl p-6 sm:p-8 text-center space-y-4">
+    <div class="k-card k-card--amber">
       <div class="ar-text ar-sentence font-bold text-slate-900">
-        <span>${esc(s.before)}</span><span class="inline-block min-w-[6rem] px-3 py-0.5 mx-1 rounded-2xl border-2 border-dashed ${a ? 'bg-emerald-50 border-emerald-500 text-emerald-800' : 'bg-amber-50 border-amber-400 text-amber-700'}">${a ? esc(s.answer) : '.......'}</span><span>${esc(s.after)}</span>
+        <span>${esc(s.before)}</span><span class="k-blank ${a ? 'is-done' : ''}">${a ? esc(s.answer) : '.......'}</span><span>${esc(s.after)}</span>
       </div>
       <div class="flex justify-center">
-        <button type="button" id="btn-speak" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-white hover:bg-brand-50 text-brand-800 border-2 border-brand-300 font-bold text-xs sm:text-sm cursor-pointer"><span aria-hidden="true">🔊</span><span>${a ? 'Dengarkan Kalimat Lengkap' : 'Dengarkan Contoh Kalimat'}</span></button>
+        <button type="button" id="btn-speak" class="k-listen"><span aria-hidden="true">🔊</span><span>${a ? 'Dengarkan Kalimat Lengkap' : 'Dengarkan Contoh Kalimat'}</span></button>
       </div>
-      <div id="hint-box" class="${S.sentence.hint ? '' : 'hidden'} max-w-xl mx-auto bg-amber-50 border border-amber-200 rounded-2xl p-3.5 text-xs sm:text-sm text-amber-900 space-y-1">
+      <div id="hint-box" class="${S.sentence.hint ? '' : 'hidden'} k-hintbox">
         <div>💡 <strong>Intip:</strong> ${esc(s.hint)}</div>
         <div><strong>Arti kalimat:</strong> "${esc(s.translation)}"</div>
       </div>
     </div>
     <div class="mt-6">
-      <p class="text-xs sm:text-sm font-bold text-slate-600 mb-3 text-center">Pilihan kata (ucapkan kata yang tepat atau bacakan kalimat lengkapnya):</p>
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+      <p class="k-opt-label">Pilihan kata (ucapkan kata yang tepat atau bacakan kalimat lengkapnya):</p>
+      <div class="k-opts k-opts--3">
         ${s.options.map((opt) => {
-          let cls = 'bg-white border-slate-200 text-slate-900';
-          if (a) cls = opt === s.answer ? 'bg-emerald-50 border-emerald-500 text-emerald-900 ring-2 ring-emerald-200' : 'bg-slate-50 border-slate-200 text-slate-400 opacity-70';
-          return `<div class="py-3 px-4 rounded-2xl border-2 text-center ar-text text-2xl sm:text-3xl font-bold ${cls}">${esc(opt)}</div>`;
+          let cls = '';
+          if (a) cls = opt === s.answer ? 'is-right' : 'is-dim';
+          return `<div class="k-tile ${cls}">${esc(opt)}</div>`;
         }).join('')}
       </div>
     </div>
@@ -3093,36 +3539,35 @@ function renderReading(stage) {
   const done = S.reading.done;
 
   stage.innerHTML = `
-    <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+    <div class="k-bar">
       ${chipHTML('📖', `${esc(passage.bab)} • Qira'ah Jahriyyah (Membaca Nyaring)`)}
       <div class="flex items-center gap-2 flex-wrap">
-        <button type="button" id="btn-trans" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 cursor-pointer">💡 Intip Arti</button>
-        <button type="button" id="btn-next-passage" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer">Ganti Teks Bacaan ↻</button>
+        <button type="button" id="btn-trans" class="k-pill k-pill-amber">💡 Intip Arti</button>
+        <button type="button" id="btn-next-passage" class="k-pill k-pill-slate">Ganti Teks Bacaan ↻</button>
       </div>
     </div>
-    <div class="bg-gradient-to-b from-emerald-50/60 to-white border border-brand-200/80 rounded-3xl p-5 sm:p-7 space-y-4">
+    <div class="k-card k-card--rose k-card--left">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-brand-100 pb-3">
         <div>
-          <h3 class="ar-text text-3xl sm:text-4xl font-bold text-brand-900">${esc(passage.title)}</h3>
+          <h3 class="ar-text k-story-ar">${esc(passage.title)}</h3>
           <p class="text-xs text-slate-500">${esc(passage.subtitle)}</p>
         </div>
-        <button type="button" id="btn-speak-all" class="self-start sm:self-auto inline-flex items-center gap-2 px-4 py-2 rounded-2xl bg-white hover:bg-brand-50 text-brand-800 border-2 border-brand-300 text-xs sm:text-sm font-bold cursor-pointer shrink-0"><span aria-hidden="true">🔊</span><span>Dengarkan Teks</span></button>
+        <button type="button" id="btn-speak-all" class="k-listen"><span aria-hidden="true">🔊</span><span>Dengarkan Teks</span></button>
       </div>
       <div class="space-y-3">
         ${passage.lines.map((line, idx) => {
           const isDone = done || idx < S.reading.line;
           const isCurrent = !done && idx === S.reading.line;
-          const rowCls = isCurrent ? 'bg-amber-50/90 border-amber-400 ring-2 ring-amber-200 shadow-sm' : isDone ? 'bg-emerald-50/80 border-emerald-300' : 'bg-white border-slate-200/80 opacity-75';
-          const tagCls = isCurrent ? 'bg-amber-500 text-white' : isDone ? 'bg-emerald-600 text-white' : 'bg-slate-200 text-slate-600';
-          const tagTxt = isCurrent ? '🎙️ Giliran Dibaca Sekarang' : isDone ? '✓ Selesai Dibaca' : `Kalimat ${idx + 1}`;
+          const rowCls = isCurrent ? 'is-current' : isDone ? 'is-done' : '';
+                    const tagTxt = isCurrent ? '🎙️ Giliran Dibaca Sekarang' : isDone ? '✓ Selesai Dibaca' : `Kalimat ${idx + 1}`;
           return `
-            <div class="rounded-2xl p-4 border-2 transition ${rowCls} space-y-1.5">
-              <div class="flex items-center justify-between gap-2">
-                <span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full ${tagCls}">${tagTxt}</span>
-                <button type="button" data-line="${idx}" class="read-line inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-white hover:bg-brand-50 text-brand-800 border border-brand-200 text-xs font-bold cursor-pointer"><span aria-hidden="true">🔊</span><span>Dengar</span></button>
+            <div class="k-line ${rowCls}">
+              <div class="k-line-top">
+                <span class="k-tag">${tagTxt}</span>
+                <button type="button" data-line="${idx}" class="read-line k-dengar"><span aria-hidden="true">🔊</span><span>Dengar</span></button>
               </div>
               <div class="ar-text ar-sentence font-bold text-slate-900">${esc(line.ar)}</div>
-              ${S.reading.trans ? `<div class="text-xs sm:text-sm text-slate-600 font-medium pt-1 border-t border-slate-200/70">🇮🇩 ${esc(line.id)}</div>` : ''}
+              ${S.reading.trans ? `<div class="k-trans">🇮🇩 ${esc(line.id)}</div>` : ''}
             </div>`;
         }).join('')}
       </div>
@@ -3184,30 +3629,30 @@ function renderImage(stage) {
   const gotIt = answered && S.image.chosen === correctIdx;
 
   stage.innerHTML = `
-    <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+    <div class="k-bar">
       ${chipHTML('🖼️', 'Tebak Gambar • Kosakata Kitab')}
-      <button type="button" id="btn-hint" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 cursor-pointer">💡 Petunjuk</button>
+      <button type="button" id="btn-hint" class="k-pill k-pill-amber">💡 Petunjuk</button>
     </div>
 
-    <div class="picture-card border-4 border-white shadow-card rounded-3xl p-5 sm:p-7 text-center space-y-4">
+    <div class="k-card k-card--sky">
       ${answered ? '' : `
         <div class="timer-track" aria-hidden="true">
           <div class="timer-fill timer-run" style="--dur:${IMAGE_TIME_MS}ms; animation-delay:-${elapsed}ms"></div>
         </div>`}
-      <div class="emoji-big ${answered ? (gotIt ? 'shake' : '') : ''}" aria-label="Gambar">${cur.emoji}</div>
+      <div><div class="k-emoji-box ${answered ? (gotIt ? 'shake' : '') : ''}"><div class="emoji-big" aria-label="Gambar">${cur.emoji}</div></div></div>
       <p class="text-sm sm:text-base font-extrabold text-indigo-950">Apa nama benda ini dalam bahasa Arab? Pilih kata yang tepat:</p>
-      <div id="hint-box" class="${S.image.hint ? '' : 'hidden'} text-xs sm:text-sm text-amber-900 bg-amber-50 border border-amber-200 rounded-2xl p-2.5">💡 Artinya: <strong>${esc(cur.meaning)}</strong></div>
+      <div id="hint-box" class="${S.image.hint ? '' : 'hidden'} k-hintbox">💡 Artinya: <strong>${esc(cur.meaning)}</strong></div>
     </div>
 
-    <div class="mt-5 grid grid-cols-2 gap-3">
+    <div class="k-opts" style="margin-top:16px">
       ${S.image.options.map((o, i) => {
-        let cls = 'bg-white border-slate-200 text-slate-900 hover:border-indigo-300';
+        let cls = '';
         if (answered) {
           if (i === correctIdx) cls = 'opt-correct';
           else if (i === S.image.chosen) cls = 'opt-wrong';
-          else cls = 'bg-slate-50 border-slate-200 text-slate-400 opacity-70';
+          else cls = 'is-dim';
         }
-        return `<button type="button" data-opt="${i}" ${answered ? 'disabled' : ''} class="opt-btn ar-text text-2xl sm:text-3xl font-bold py-4 px-3 rounded-2xl border-2 shadow-sm cursor-pointer ${cls}">${esc(o.ar)}</button>`;
+        return `<button type="button" data-opt="${i}" ${answered ? 'disabled' : ''} class="k-opt ${cls}">${esc(o.ar)}</button>`;
       }).join('')}
     </div>
 
@@ -3217,7 +3662,7 @@ function renderImage(stage) {
           ${gotIt ? `Benar! Itu <span class="ar-text text-2xl mx-1">${esc(cur.ar)}</span> (+3 ⭐)` : (S.image.chosen === null ? `Waktu habis. Jawabannya <span class="ar-text text-2xl mx-1">${esc(cur.ar)}</span>` : `Belum tepat. Jawabannya <span class="ar-text text-2xl mx-1">${esc(cur.ar)}</span> (${esc(cur.meaning)})`)}
         </div>
         <div class="flex justify-center">
-          <button type="button" id="btn-speak" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-white text-brand-800 border-2 border-brand-300 font-bold text-xs sm:text-sm cursor-pointer"><span aria-hidden="true">🔊</span><span>Dengarkan Kata</span></button>
+          <button type="button" id="btn-speak" class="k-listen"><span aria-hidden="true">🔊</span><span>Dengarkan Kata</span></button>
         </div>
         ${gotIt && !S.image.bonus ? voicePanelHTML({ prompt: `Bonus +2 ⭐: ucapkan "${esc(cur.ar)}" dengan lantang!`, simLabel: 'Lewati Bonus' }) : ''}
         <div class="text-center">
@@ -3256,8 +3701,8 @@ function renderPass(stage) {
 
   if (st === 'idle') {
     stage.innerHTML = `
-      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-        ${chipHTML('🚂', 'Baca Gambar Lewat • Kosakata Kitab')}
+      <div class="k-bar">
+        ${chipHTML('🚂', 'Kereta Cepat • Kosakata Kitab')}
       </div>
       <div class="track-wood rounded-3xl p-5 sm:p-7 text-center space-y-4">
         <div class="track-slot rounded-2xl p-6 space-y-3">
@@ -3280,7 +3725,7 @@ function renderPass(stage) {
     const correct = results.filter(Boolean).length;
     const win = correct >= PASS_WIN_MIN;
     stage.innerHTML = `
-      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">${chipHTML('🚂', 'Baca Gambar Lewat • Hasil')}</div>
+      <div class="k-bar">${chipHTML('🚂', 'Kereta Cepat • Hasil')}</div>
       <div class="${win ? 'win-banner' : 'bg-white'} border-4 border-white shadow-card rounded-3xl p-6 sm:p-8 text-center space-y-3">
         ${win
           ? `<div class="win-title font-extrabold text-indigo-900">You Win! 🎉</div><p class="ar-text text-2xl font-bold text-indigo-900">أَحْسَنْتَ! مَاشَاءَ اللهُ</p>`
@@ -3302,22 +3747,23 @@ function renderPass(stage) {
   const resolved = S.pass.resolved;
 
   stage.innerHTML = `
-    <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-      ${chipHTML('🚂', `Baca Gambar Lewat • ${S.pass.idx + 1}/${total}`)}
-      <button type="button" id="btn-hint" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 cursor-pointer">💡 Artinya</button>
+    <div class="k-bar">
+      ${chipHTML('🚂', `Kereta Cepat • ${S.pass.idx + 1}/${total}`)}
+      <button type="button" id="btn-hint" class="k-pill k-pill-amber">💡 Artinya</button>
     </div>
     <div class="track-wood rounded-3xl p-4 sm:p-6 space-y-4">
       <div class="track-slot rounded-2xl px-3 py-2 text-center text-lg tracking-widest">${slots}</div>
       <div class="timer-track" aria-hidden="true">
         ${resolved ? '' : `<div class="timer-fill timer-run" style="--dur:${PASS_TIME_MS}ms; animation-delay:-${elapsed}ms"></div>`}
       </div>
-      <div class="picture-card ${arrived ? 'pass-in' : ''} rounded-3xl p-5 sm:p-6 text-center space-y-2 border-4 border-white shadow-card">
+      <div class="text-center"><div class="k-train" aria-hidden="true">🚂<span class="smoke">💨</span></div><div class="k-rail"></div></div>
+      <div class="picture-card ${arrived ? 'pass-in' : ''} p-5 sm:p-6 text-center space-y-2">
         <div class="emoji-big">${cur.emoji}</div>
         <div class="ar-text text-4xl sm:text-5xl font-bold text-slate-900">${esc(cur.ar)}</div>
-        <div id="hint-box" class="${S.pass.hint ? '' : 'hidden'} text-xs sm:text-sm text-amber-900 bg-amber-50 border border-amber-200 rounded-2xl p-2 inline-block">💡 Artinya: <strong>${esc(cur.meaning)}</strong></div>
+        <div id="hint-box" class="${S.pass.hint ? '' : 'hidden'} k-hintbox">💡 Artinya: <strong>${esc(cur.meaning)}</strong></div>
       </div>
       <div class="flex justify-center">
-        <button type="button" id="btn-speak" class="inline-flex items-center gap-2 px-4 py-2 rounded-2xl bg-white text-brand-800 border-2 border-brand-300 font-bold text-xs cursor-pointer"><span aria-hidden="true">🔊</span><span>Dengarkan Contoh</span></button>
+        <button type="button" id="btn-speak" class="k-listen"><span aria-hidden="true">🔊</span><span>Dengarkan Contoh</span></button>
       </div>
     </div>
     ${resolved ? `<div class="mt-5">${voiceFeedbackHTML()}</div>` : voicePanelHTML({ prompt: 'Baca kata Arab di kartu sebelum gambar lewat!', simLabel: 'Simulasi Baca' })}`;
@@ -3342,26 +3788,78 @@ function renderPass(stage) {
 }
 
 /* ---------- Dispatcher & mode UI ---------- */
-const MODE_THEME = {
-  vocab: { active: 'btn-3d-emerald text-white border-white shadow-lg', inactive: 'bg-white text-slate-800 border-emerald-200 hover:border-emerald-400 shadow-card', ar: 'text-emerald-600', sub: 'text-slate-500' },
-  sentence: { active: 'btn-3d-amber text-white border-white shadow-lg', inactive: 'bg-white text-slate-800 border-amber-200 hover:border-amber-400 shadow-card', ar: 'text-amber-600', sub: 'text-slate-500' },
-  reading: { active: 'btn-3d-rose text-white border-white shadow-lg', inactive: 'bg-white text-slate-800 border-rose-200 hover:border-rose-400 shadow-card', ar: 'text-rose-600', sub: 'text-slate-500' },
-  image: { active: 'btn-3d-indigo text-white border-white shadow-lg', inactive: 'bg-white text-slate-800 border-indigo-200 hover:border-indigo-400 shadow-card', ar: 'text-indigo-600', sub: 'text-slate-500' },
-  pass: { active: 'btn-3d-purple text-white border-white shadow-lg', inactive: 'bg-white text-slate-800 border-purple-200 hover:border-purple-400 shadow-card', ar: 'text-purple-600', sub: 'text-slate-500' }
+/* ---------- v3: data & navigasi layar (Lobby → Briefing → Bermain) ---------- */
+const MODE_META = {
+  vocab:    { icon: '🍎', title: 'Mufradat',     ar: 'مُفْرَدَاتٌ', inst: 'Ucapkan kata Arabnya ke mikrofon!',
+              info: [['Cara', '🎙️ Ucap'], ['Waktu', 'Bebas'], ['Hadiah', '+3 ⭐']] },
+  sentence: { icon: '🧩', title: 'Lengkapi',     ar: 'جُمْلَةٌ',    inst: 'Sebutkan kata yang tepat atau baca kalimatnya!',
+              info: [['Cara', '🎙️ Ucap'], ['Waktu', 'Bebas'], ['Hadiah', '+4 ⭐']] },
+  reading:  { icon: '📚', title: 'Baca Kisah',   ar: 'قِرَاءَةٌ',   inst: 'Baca cerita kalimat demi kalimat!',
+              info: [['Cara', '📖 Baca'], ['Waktu', 'Santai'], ['Hadiah', '+3 ⭐']] },
+  image:    { icon: '🖼️', title: 'Tebak Gambar', ar: 'تَخْمِينٌ',   inst: 'Lihat gambar, pilih kata Arabnya!',
+              info: [['Cara', '👆 Pilih'], ['Waktu', (IMAGE_TIME_MS / 1000) + ' Detik'], ['Hadiah', '+3 ⭐']] },
+  pass:     { icon: '🚂', title: 'Kereta Cepat', ar: 'قِطَارٌ',     inst: 'Baca kata Arab sebelum kereta lewat!',
+              info: [['Soal', PASS_ROUND_SIZE + ' Gambar'], ['Waktu', (PASS_TIME_MS / 1000) + ' Detik'], ['Hadiah', '+5 ⭐']] }
 };
+const ui = { screen: 'lobby' };
+
+function showScreen(name) {
+  ui.screen = name;
+  const ids = { lobby: 'screen-lobby', briefing: 'screen-briefing', game: 'screen-game' };
+  Object.keys(ids).forEach((k) => { const el = document.getElementById(ids[k]); if (el) el.classList.toggle('hidden', k !== name); });
+  $('#lobby-dock')?.classList.toggle('hidden', name !== 'lobby');
+  $('#main-hud')?.classList.toggle('hidden', name === 'game');
+  $('#game-hud')?.classList.toggle('hidden', name !== 'game');
+  window.scrollTo(0, 0);
+}
+
+function updateDock() {
+  const m = MODE_META[state.mode] || MODE_META.vocab;
+  const ic = $('#dock-icon'); if (ic) ic.textContent = m.icon;
+  const lb = $('#dock-label'); if (lb) lb.textContent = `START • ${m.title}`;
+}
+
+function openBriefing() {
+  const m = MODE_META[state.mode] || MODE_META.vocab;
+  const n = MODES.indexOf(state.mode) + 1;
+  $('#brief-badge').textContent = `#${n} • Jilid 1`;
+  $('#brief-icon').textContent = m.icon;
+  $('#brief-ar').textContent = m.ar;
+  $('#brief-title').textContent = m.title;
+  $('#brief-inst').textContent = m.inst;
+  $('#brief-info').innerHTML = m.info.map(([l, v]) => `<div><div class="l">${l}</div><div class="v">${v}</div></div>`).join('');
+  showScreen('briefing');
+}
+
+function updateGameHud() {
+  const m = MODE_META[state.mode] || MODE_META.vocab;
+  const cur = CHAPTER_FILTERS.find((c) => c.id === state.chapterFilter) || CHAPTER_FILTERS[0];
+  $('#ghud-mode').textContent = `${m.icon} ${m.title}`;
+  $('#ghud-chap').textContent = cur.shortLabel || cur.label;
+}
+
+function startGame() {
+  resetSessionForMode(state.mode);
+  updateGameHud();
+  updateStatsUI();
+  showScreen('game');
+  renderCurrent();
+}
+
+function exitToLobby() {
+  clearTimers();
+  stopListening();
+  S.liveTranscript = '';
+  S.voiceFeedback = null;
+  if (speechSupported) { try { window.speechSynthesis.cancel(); } catch (e) {} }
+  showScreen('lobby');
+}
 
 function updateModeButtonsUI() {
   document.querySelectorAll('.mode-btn').forEach((btn) => {
-    const key = btn.dataset.mode;
-    const t = MODE_THEME[key];
-    const active = key === state.mode;
-    const base = 'mode-btn btn-3d group text-left p-4 sm:p-5 rounded-3xl border-4 transition-all cursor-pointer' + (key === 'pass' ? ' col-span-2 sm:col-span-1' : '');
-    btn.className = `${base} ${active ? t.active : t.inactive}`;
+    const active = btn.dataset.mode === state.mode;
+    btn.classList.toggle('is-selected', active);
     btn.setAttribute('aria-pressed', String(active));
-    const ar = btn.querySelector('.mode-ar');
-    if (ar) ar.className = `mode-ar ar-text text-lg leading-snug text-right font-bold ${active ? 'text-white' : t.ar}`;
-    const sub = btn.querySelector('.mode-sub');
-    if (sub) sub.className = `mode-sub text-xs mt-0.5 ${active ? 'opacity-95 text-white' : t.sub}`;
   });
 }
 
@@ -3399,18 +3897,18 @@ function renderChapterFilters() {
   if (descEl) descEl.textContent = current.desc;
   container.innerHTML = CHAPTER_FILTERS.map((ch) => {
     const active = ch.id === state.chapterFilter;
-    const cls = active
-      ? 'bg-indigo-600 text-white border-indigo-700 shadow-sm'
-      : 'bg-sky-50 hover:bg-amber-50 text-slate-700 border-sky-200 hover:border-amber-300';
-    return `<button type="button" data-chapter-id="${ch.id}" class="chapter-btn btn-3d px-3.5 py-2 rounded-2xl text-xs font-bold whitespace-nowrap cursor-pointer border-2 ${cls}">${esc(ch.label)}</button>`;
+    return `<button type="button" data-chapter-id="${ch.id}" class="chapter-btn k-chip-btn ${active ? 'is-active' : ''}">${esc(ch.label)}</button>`;
   }).join('');
   container.querySelectorAll('.chapter-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
       state.chapterFilter = btn.dataset.chapterId;
       saveState();
       renderChapterFilters();
-      resetSessionForMode(state.mode);
-      renderCurrent();
+      if (ui.screen === 'game') {
+        updateGameHud();
+        resetSessionForMode(state.mode);
+        renderCurrent();
+      }
     });
   });
 }
@@ -3482,11 +3980,17 @@ document.addEventListener('DOMContentLoaded', () => {
     btn.addEventListener('click', () => {
       state.mode = btn.dataset.mode;
       saveState();
-      resetSessionForMode(state.mode);
-      renderCurrent();
-      $('#game-stage')?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
+      updateModeButtonsUI();
+      updateDock();
     });
   });
+
+  $('#btn-start')?.addEventListener('click', openBriefing);
+  $('#btn-go')?.addEventListener('click', startGame);
+  $('#btn-back-lobby')?.addEventListener('click', () => showScreen('lobby'));
+  $('#btn-exit-game')?.addEventListener('click', () => openModal('modal-exit'));
+  $('#btn-exit-stay')?.addEventListener('click', () => closeModal('modal-exit'));
+  $('#btn-exit-yes')?.addEventListener('click', () => { closeModal('modal-exit'); exitToLobby(); });
 
   $('#btn-badges-modal')?.addEventListener('click', renderBadgesModal);
   $('#btn-pwa-info')?.addEventListener('click', () => {
@@ -3502,8 +4006,13 @@ document.addEventListener('DOMContentLoaded', () => {
     saveState();
     updateStatsUI();
     renderChapterFilters();
-    resetSessionForMode(state.mode);
-    renderCurrent();
+    updateModeButtonsUI();
+    updateDock();
+    if (ui.screen === 'game') {
+      updateGameHud();
+      resetSessionForMode(state.mode);
+      renderCurrent();
+    }
     closeModal('modal-pwa');
   });
 
@@ -3513,8 +4022,9 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   setupPWA();
-  resetSessionForMode(state.mode);
-  renderCurrent();
+  updateModeButtonsUI();
+  updateDock();
+  showScreen('lobby');
 });
 
 </script>

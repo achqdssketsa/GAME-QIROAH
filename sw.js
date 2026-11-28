@@ -3,7 +3,7 @@
    - HTML: network-first (agar pembaruan cepat sampai), fallback cache saat offline.
    - Aset lain (gambar, font Google): cache-first, diisi saat dipakai.
 */
-const CACHE = 'qiraah-kids-v3';
+const CACHE = 'qiraah-kids-v4';
 const CORE = [
   './',
   './index.html',

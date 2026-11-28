@@ -1,4 +1,4 @@
-QIRA'AH KIDS - DURUSUL LUGHAH PWA (v2)
+QIRA'AH KIDS - DURUSUL LUGHAH PWA (v3)
 ======================================
 
 ISI PAKET
@@ -16,6 +16,17 @@ PENTING: Jika membuka dari dalam zip, EKSTRAK dulu seluruh isinya. Jangan
 menyalin hanya index.html ke tempat lain, karena sw.js dan ikon ikut dibutuhkan
 untuk pasang aplikasi dan mode offline.
 
+PERUBAHAN v3 (HANYA TAMPILAN)
+-----------------------------
+Tampilan mengikuti berkas "Qira'ah Kids - Durusul Lughah Game UI":
+- Layar berbentuk kolom ponsel: HUD atas (bintang, streak, lencana, setelan),
+  Lobby "Pilih Game" dengan kartu 5 mode, tombol START besar, layar briefing
+  ("AYO MULAI!"), lalu layar bermain dengan tombol keluar (konfirmasi).
+- Tombol 3D, warna, ikon SVG, dan font mengikuti desain UI.
+- Logika game, materi, pengenalan suara, skor, lencana, filter bab, dan
+  penyimpanan progres TIDAK diubah. Pilihan bab tetap ada di Lobby.
+- Cache offline dinaikkan ke qiraah-kids-v4 agar tampilan baru langsung dipakai.
+
 MODE GAME (5 mode)
 ------------------
 1. Mufradat & Gambar     : lihat gambar/kata, ucapkan frasa Arab ke mikrofon.
@@ -24,7 +35,7 @@ MODE GAME (5 mode)
 4. Tebak Gambar          : gambar muncul dengan hitung mundur 15 detik; pilih kata
                            Arab yang tepat. Jawaban benar boleh dilanjutkan dengan
                            membaca kata itu untuk bonus +2 bintang.
-5. Baca Gambar Lewat     : gambar lewat satu per satu (8 gambar). Baca kata Arab di
+5. Kereta Cepat (Baca Gambar Lewat): gambar lewat satu per satu (8 gambar). Baca kata Arab di
                            kartu sebelum waktu 8 detik habis. Benar 5 dari 8 atau
                            lebih = "You Win!" dan bonus +5 bintang.
 
@@ -34,7 +45,7 @@ CARA MENJALANKAN
    atau Firebase Hosting). Unggah juga sw.js, manifest.json, dan ketiga ikon.
 2. Buka URL-nya di Chrome Android atau Edge, lalu pilih "Instal aplikasi".
 3. Tampilan (Tailwind) sudah tertanam di index.html, jadi tidak butuh internet.
-   Font Google (Fredoka, Scheherazade New) dimuat saat online dan disimpan oleh
+   Font Google (Fredoka, Nunito, Noto Naskh Arabic, Amiri) dimuat saat online dan disimpan oleh
    service worker; tanpa font itu aplikasi memakai font sistem (tetap terbaca).
 4. Browser minimal: Chrome/Edge 111+, Safari 16.4+, Firefox 128+.
 
