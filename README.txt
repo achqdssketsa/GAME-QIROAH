@@ -1,59 +1,93 @@
-QIRA'AH KIDS - DURUSUL LUGHAH PWA (v3)
+QIRA'AH KIDS - DURUSUL LUGHAH PWA (v4)
 ======================================
-Tampilan baru mengikuti desain "Qira'ah Kids - Durusul Lughah Game UI":
-Lobi (pilih game) -> Briefing -> Gameplay (progress bar) -> Layar Kemenangan,
-plus Setelan (suara, kecepatan bacaan, bab, lencana, pasang aplikasi, reset).
+
+YANG BARU DI V4
+---------------
+Tampilan dan alur game dibangun ulang mengikuti berkas desain "Game UI":
+- Lobby "Pilih Game": 5 kartu bergambar (#1-#5) dengan lencana bintang terbaik (★ 0/3 - ★ 3/3)
+  dan tombol besar START di bawah.
+- Layar Briefing sebelum ronde: jumlah soal, waktu, dan hadiah maksimal.
+- Ronde bermain dengan bilah progres "Soal x / y" dan skor ronde (+N bintang).
+- Layar Kemenangan: 1-3 bintang, ringkasan skor, beruntun, dan lencana baru.
+- Tombol keluar (✕) dengan konfirmasi; skor ronde yang belum selesai tidak disimpan.
+- Setelan Game (ikon roda gigi): efek suara hidup/mati, kecepatan bacaan Arab
+  (Normal / Lambat), pilih Jilid, pilih Bab latihan, Pasang Aplikasi (PWA), Reset.
+- Ikon 🏆 di header membuka daftar lencana.
+- Semua gaya ditulis sebagai CSS biasa (tanpa Tailwind CDN), jadi tetap jalan offline.
+
+Fitur v2 yang tetap ada: pengenalan suara ar-SA, tombol "Simulasi Suara" untuk
+guru/orang tua, pelafalan contoh (TTS), pencocokan ucapan yang diperbaiki, filter bab,
+lencana, progres tersimpan di perangkat (progres dari v2 tetap terbaca).
+
+MODE GAME (5 mode, satu ronde per permainan)
+--------------------------------------------
+1. Mufradat      : 5 soal. Lihat gambar/frasa, ucapkan ke mikrofon (+3 bintang).
+2. Lengkapi      : 5 soal. Ketuk kata yang tepat (+2), lalu baca kalimat lengkap (+2 bonus).
+                   Bisa juga langsung menjawab dengan suara (+4).
+3. Baca Kisah    : satu teks bacaan, kalimat demi kalimat (+3 per kalimat, +5 kalimat terakhir).
+                   Tiap ronde berganti ke teks berikutnya.
+4. Tebak Gambar  : 5 soal, 15 detik per soal. Pilih kata Arab (+3), lalu baca untuk bonus (+2).
+5. Kereta Cepat  : 8 gambar lewat, 8 detik per gambar. Baca kata Arab di gerbong (+2).
+                   Benar 5 dari 8 atau lebih = "You Win!" dan bonus +5 bintang.
+
+Bintang di lobby (★ n/3) memakai ketepatan percobaan pertama pada ronde terbaik:
+3 bintang = 80% ke atas, 2 bintang = 50% ke atas, 1 bintang = selesai.
+
+CATATAN JILID
+-------------
+Materi yang tersedia baru Jilid 1. Tombol Jilid 2 dan 3 tampil sesuai desain, tetapi
+diberi tanda "segera" dan hanya menampilkan pemberitahuan. Tambahkan datanya
+(VOCAB_ITEMS, SENTENCE_ITEMS, READING_PASSAGES, WORD_BANK) jika Jilid 2/3 sudah disiapkan.
 
 ISI PAKET
 ---------
 index.html        Seluruh aplikasi dalam SATU file (HTML + CSS + JavaScript + data).
-sw.js             Service Worker (mode offline)
+sw.js             Service Worker untuk mode offline (cache: qiraah-kids-v4)
 manifest.json     Konfigurasi instalasi PWA
-icon-*.png        Ikon: biasa (192/512), maskable Android (192/512), iPhone (180)
-icon.svg          Ikon vektor
+icon.svg, icon-192.png, icon-512.png, icon-maskable-192.png, icon-maskable-512.png, icon-180.png
 
-LIMA MODE GAME (satu ronde = beberapa soal; skor +10 per jawaban benar)
------------------------------------------------------------------------
-1. Mufradat      5 soal  : lihat gambar & kata, ucapkan ke mikrofon.
-2. Lengkapi      5 soal  : ketuk kata yang tepat (+5 bila benar setelah salah).
-3. Baca Kisah    1 teks  : baca kalimat demi kalimat dengan suara.
-4. Tebak Gambar  5 soal  : lihat gambar, ketuk kata Arabnya.
-5. Kereta Cepat  6 kartu : baca kata Arab dalam 8 detik sebelum kereta lewat.
-Bintang tiap mode di lobi (1-3) = nilai terbaik; 90%+ benar = 3 bintang.
-Skor ronde baru tersimpan bila ronde diselesaikan (keluar di tengah = tidak disimpan).
-
-PERILAKU PENTING
-----------------
-- Tombol "Simulasi Suara" hanya muncul bila browser TIDAK mendukung mikrofon atau izin
-  mikrofon ditolak. Setelah 2 bacaan salah muncul "Lewati" (tanpa bintang).
-- Angka api (streak) di bagian atas = jumlah HARI beruntun bermain.
-- Ikon piala = jumlah lencana yang terbuka; ketuk untuk melihat daftarnya.
-- Jilid 2 dan 3 ditandai "segera" karena materinya belum ada.
-- Pemilihan bab ada di Setelan. Progres versi lama tetap terbaca.
-- Tombol Kembali Android saat bermain akan menanyakan konfirmasi keluar.
+PENTING: Ekstrak SELURUH isi zip. Jangan menyalin hanya index.html, karena sw.js,
+manifest.json, dan ikon ikut dibutuhkan untuk pasang aplikasi dan mode offline.
 
 CARA MENJALANKAN
 ----------------
-1. Unggah SELURUH isi folder ke hosting HTTPS (GitHub Pages, Netlify, Vercel, Firebase).
-   Semua file wajib ikut: index.html, sw.js, manifest.json, dan kelima file ikon.
-2. Buka URL di Chrome Android atau Edge, lalu pilih menu titik tiga -> "Instal aplikasi".
-3. Tampilan (Tailwind) sudah tertanam, tidak perlu internet. Font Google (Fredoka,
-   Nunito, Noto Naskh Arabic) dimuat saat online dan disimpan service worker; tanpa itu
-   dipakai font sistem.
+1. Unggah SELURUH isi folder ke hosting HTTPS (GitHub Pages, Netlify, Vercel, Firebase Hosting).
+2. Buka URL-nya di Chrome Android atau Edge, lalu pilih "Instal aplikasi"
+   (atau Setelan > Pasang Aplikasi).
+3. Font Google (Fredoka, Nunito, Noto Naskh Arabic, Amiri, Scheherazade New) dimuat saat
+   online dan disimpan service worker; tanpa font itu aplikasi memakai font sistem.
 4. Browser minimal: Chrome/Edge 111+, Safari 16.4+, Firefox 128+.
-5. APK: masukkan URL hosting ke https://www.pwabuilder.com lalu pilih Android.
 
-JIKA IKON TERPASANG MASIH LAMA/PUTIH
-------------------------------------
-Android menyimpan ikon saat pemasangan: hapus aplikasi dari layar utama, muat ulang situs
-di Chrome, lalu pasang lagi.
+CARA MEMBUAT APK ANDROID
+------------------------
+Masukkan URL hosting ke https://www.pwabuilder.com lalu pilih "Android".
+
+CATATAN PENTING
+---------------
+- Pengenalan suara memakai Web Speech API (ar-SA). Paling stabil di Chrome Android dan Edge.
+  Di browser yang tidak mendukung, pakai tombol "Simulasi Suara".
+- Mikrofon wajib lewat HTTPS (atau localhost) dan hanya aktif setelah tombol mikrofon ditekan.
+- Progres (bintang, streak, lencana) disimpan di perangkat (localStorage).
+- Jika versi lama masih tampil setelah pembaruan: tutup semua tab, buka lagi, lalu muat ulang
+  (tarik ke bawah). Cache lama (v3) dihapus otomatis oleh service worker v4.
 
 CATATAN MATERI (status verifikasi terhadap PDF)
 -----------------------------------------------
 Sumber: Lessons in Arabic Language, Book 1 (Syaikh Dr. V. 'Abdur-Raheem), Jilid 1.
-Soal pada desain contoh (mis. kata "مِفْتَاحٌ" dan "تُفَّاحٌ") TIDAK dipakai karena belum
-terverifikasi; game memakai bank soal dari kitab.
-- Terverifikasi: kosakata WORD_BANK (Tebak Gambar & Kereta), 17 latihan Mufradat ber-id
-  k1-k17 (Dars 1, 3, 4, 6), teks Dars 11 "بيتي" (kalimat 1-3).
-- Pola Dars 13-20 sesuai kitab, tetapi contoh kalimat belum dicocokkan kata demi kata.
-- Dars 21-22 dan teks bacaan lain BELUM diperiksa. Periksa ulang sebelum dipakai resmi.
+Pemetaan halaman kitab (nomor halaman tertulis di buku):
+- Hlm. 13-14 (Dars 1-3): kosakata WORD_BANK bab1-3 dan kalimat Dars 3 -- terverifikasi.
+- Hlm. 21-24 (Dars 4-5): huruf jar tempat (في/على) -- sesuai.
+- Hlm. 33-35 (Dars 6): isyarah muannats dan anggota tubuh -- kosakata WORD_BANK bab4-8 terverifikasi.
+- Hlm. 38-44 (Dars 7-9): isyarah dan kalimat tanya -- sebagian sesuai.
+- Hlm. 62 (Dars 11): teks "بيتي" -- READING_PASSAGES r1 sesuai (kalimat 1-3); kalimat 4 perlu dicek.
+- Hlm. 66-80 (Dars 13-20): jamak, mutsanna, dhamir, isyarah jauh/dekat -- pola sesuai,
+  contoh kalimat di aplikasi belum dicocokkan kata demi kata.
+- Dars 21-22 (teks "مَدْرَسَتِي" dan warna): belum diperiksa (halaman di luar pemeriksaan ini).
+- Dars 12, 14, 15 dst. belum ada di aplikasi.
+Periksa ulang sebelum dipakai secara resmi, terutama teks bacaan dan kalimat latihan.
+
+CATATAN IKON (jika ikon terpasang masih putih/lama)
+---------------------------------------------------
+Android menyimpan ikon saat pemasangan. Setelah mengunggah versi baru: HAPUS aplikasi
+dari layar utama, buka situs di Chrome, muat ulang (tarik ke bawah), lalu pasang lagi.
+Pastikan SEMUA file ikon ikut diunggah di folder yang sama dengan index.html.
