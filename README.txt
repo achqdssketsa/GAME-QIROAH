@@ -8,8 +8,9 @@ index.html        Seluruh aplikasi dalam SATU file (HTML + CSS + JavaScript + da
 sw.js             Service Worker untuk mode offline
 manifest.json     Konfigurasi instalasi PWA
 icon.svg          Ikon sumber (vektor)
-icon-192.png      Ikon 192x192 (Android/PWABuilder)
-icon-512.png      Ikon 512x512 (Android/PWABuilder)
+icon-192.png / icon-512.png                 Ikon biasa (sudut membulat)
+icon-maskable-192.png / icon-maskable-512.png  Ikon Android penuh sampai tepi (dipotong launcher)
+icon-180.png                                Ikon iPhone/iPad (tanpa transparansi)
 
 PENTING: Jika membuka dari dalam zip, EKSTRAK dulu seluruh isinya. Jangan
 menyalin hanya index.html ke tempat lain, karena sw.js dan ikon ikut dibutuhkan
@@ -65,3 +66,9 @@ Pemetaan halaman kitab (nomor halaman tertulis di buku):
 - Dars 21-22 (teks "مَدْرَسَتِي" dan warna): belum diperiksa (halaman di luar pemeriksaan ini).
 - Dars 12, 14, 15 dst. belum ada di aplikasi.
 Periksa ulang sebelum dipakai secara resmi, terutama teks bacaan dan kalimat latihan.
+
+CATATAN IKON (jika ikon terpasang masih putih/lama)
+---------------------------------------------------
+Android menyimpan ikon saat pemasangan. Setelah mengunggah versi baru: HAPUS aplikasi
+dari layar utama, buka situs di Chrome, muat ulang (tarik ke bawah), lalu pasang lagi.
+Pastikan SEMUA file ikon ikut diunggah di folder yang sama dengan index.html.

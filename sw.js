@@ -3,14 +3,17 @@
    - HTML: network-first (agar pembaruan cepat sampai), fallback cache saat offline.
    - Aset lain (gambar, font Google): cache-first, diisi saat dipakai.
 */
-const CACHE = 'qiraah-kids-v2';
+const CACHE = 'qiraah-kids-v3';
 const CORE = [
   './',
   './index.html',
   './manifest.json',
   './icon.svg',
   './icon-192.png',
-  './icon-512.png'
+  './icon-512.png',
+  './icon-maskable-192.png',
+  './icon-maskable-512.png',
+  './icon-180.png'
 ];
 
 self.addEventListener('install', (event) => {
