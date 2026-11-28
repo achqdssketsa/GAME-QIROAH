@@ -3,6 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#1CB0F6" />
+  <meta name="description" content="Game edukasi PWA Qira'ah Kids Durusul Lughah untuk anak-anak dengan 5 mode permainan interaktif dan pelafalan bahasa Arab." />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png" />
   <title>Qira'ah Kids • Durusul Lughah</title>
 
   <!-- Google Fonts: Fredoka & Nunito untuk Latin ramah anak, Noto Naskh Arabic & Amiri untuk Arab berharakat jelas -->
@@ -70,6 +77,7 @@
     .btn-3d {
       transition: transform 0.1s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.1s ease, filter 0.15s ease;
       position: relative;
+      cursor: pointer;
     }
     .btn-3d:active:not(:disabled) {
       transform: translateY(4px) scale(0.98);
@@ -111,6 +119,7 @@
     .mode-card {
       transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
       border-width: 3px;
+      cursor: pointer;
     }
     .mode-card.selected {
       transform: translateY(-4px) scale(1.04);
@@ -180,7 +189,7 @@
 </head>
 <body class="flex flex-col items-center justify-start">
 
-  <!-- Container Mobile-First Utama (Maksimal lebar tablet/desktop tetap terasa seperti app game) -->
+  <!-- Container Mobile-First Utama -->
   <div id="app-shell" class="w-full max-w-md min-h-[100dvh] flex flex-col relative bg-gradient-to-b from-[#E3F3FF] via-[#FFFDF7] to-[#FFF6DF] shadow-2xl overflow-hidden">
 
     <!-- Dekorasi Awan Latar Belakang Halus -->
@@ -191,21 +200,15 @@
     <!-- 1. TOP HUD BAR (Ringkas, Ceria & Hemat Ruang)                         -->
     <!-- ===================================================================== -->
     <header id="main-hud" class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b-2 border-sky-100 px-3.5 py-2.5 flex items-center justify-between gap-2 shadow-sm">
-      <!-- Kiri: Avatar Masjid + Judul Ringkas + Badge Jilid -->
+      <!-- Kiri: Ikon Aplikasi dari Paket ZIP + Judul Ringkas + Badge Jilid -->
       <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-fuchsia-500 via-purple-600 to-indigo-600 p-1.5 shadow-md flex items-center justify-center shrink-0 border-2 border-white">
-          <svg viewBox="0 0 64 64" class="w-full h-full">
-            <path d="M32 6 C30 9 30 12 32 14 C30.5 13 30 10.5 31 8.5 C29.5 10.5 30 13.5 32 14.5 C34 13.5 34.5 10.5 33 8.5 C34 10.5 33.5 13 32 14 Z" fill="#FFD43B"/>
-            <path d="M18 32 C18 20 32 15 32 15 C32 15 46 20 46 32 Z" fill="#FBBF24"/>
-            <rect x="10" y="24" width="6" height="32" rx="2" fill="#FDE68A"/>
-            <path d="M9 24 L13 17 L17 24 Z" fill="#F59E0B"/>
-            <rect x="48" y="24" width="6" height="32" rx="2" fill="#FDE68A"/>
-            <path d="M47 24 L51 17 L55 24 Z" fill="#F59E0B"/>
-            <rect x="16" y="32" width="32" height="24" rx="3" fill="#FEF3C7"/>
-            <path d="M26 56 V44 C26 40 38 40 38 44 V56 Z" fill="#7C3AED"/>
-            <circle cx="22" cy="40" r="2.2" fill="#7C3AED"/>
-            <circle cx="42" cy="40" r="2.2" fill="#7C3AED"/>
-          </svg>
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-fuchsia-500 via-purple-600 to-indigo-600 p-1 shadow-md flex items-center justify-center shrink-0 border-2 border-white overflow-hidden">
+          <img
+            src="./icon-192.png"
+            alt="Ikon Qira'ah Kids"
+            class="w-full h-full object-cover rounded-xl"
+            onerror="this.onerror=null; this.src='./icon.svg';"
+          />
         </div>
         <div class="min-w-0">
           <div class="flex items-center gap-1.5">
@@ -241,7 +244,7 @@
       </div>
     </header>
 
-    <!-- HUD Saat Sedang Bermain (Muncul hanya ketika gameplay aktif) -->
+    <!-- HUD Saat Sedang Bermain -->
     <header id="game-hud" class="hidden sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b-2 border-slate-100 px-3.5 py-2.5 flex items-center gap-3 shadow-sm">
       <button onclick="confirmExitGame()" class="btn-3d btn-white-3d w-9 h-9 rounded-xl flex items-center justify-center text-slate-500 font-extrabold text-base shrink-0">
         ✕
@@ -265,8 +268,6 @@
     <!-- 2. LAYAR LOBBY UTAMA: PEMILIHAN MODE GAME MINIMALIS & IKONIK          -->
     <!-- ===================================================================== -->
     <main id="screen-lobby" class="flex-1 flex flex-col justify-center px-4 pt-2.5 pb-24 overflow-y-auto screen-fade">
-      
-      <!-- Header Judul Singkat Tanpa Kalimat Panjang -->
       <div class="flex items-center justify-between px-1 mb-2.5">
         <div class="flex items-center gap-2">
           <span class="text-lg">🎮</span>
@@ -277,11 +278,8 @@
         </span>
       </div>
 
-      <!-- Grid Kartu Pemilihan 5 Mode Game (Ikon Besar 3D/SVG + Label Singkat) -->
-      <div id="game-modes-grid" class="grid grid-cols-2 gap-3">
-        <!-- Kartu dirender lewat JS -->
-      </div>
-
+      <!-- Grid Kartu Pemilihan 5 Mode Game -->
+      <div id="game-modes-grid" class="grid grid-cols-2 gap-3"></div>
     </main>
 
     <!-- ===================================================================== -->
@@ -302,7 +300,7 @@
     </div>
 
     <!-- ===================================================================== -->
-    <!-- 3. LAYAR PRE-GAME BRIEFING (Aturan Singkat Sebelum Ronde Dimulai)     -->
+    <!-- 3. LAYAR PRE-GAME BRIEFING                                            -->
     <!-- ===================================================================== -->
     <section id="screen-briefing" class="hidden flex-1 flex flex-col justify-between p-5 screen-fade">
       <div class="flex items-center justify-between">
@@ -315,7 +313,6 @@
         </span>
       </div>
 
-      <!-- Kartu Instruksi Besar Ceria -->
       <div class="my-auto bg-white rounded-[32px] border-4 border-amber-200 p-6 text-center shadow-xl relative">
         <div id="briefing-hero-icon" class="w-24 h-24 mx-auto mb-3 rounded-3xl bg-gradient-to-br from-amber-100 to-yellow-200 flex items-center justify-center text-6xl shadow-inner animate-float">
           🚂
@@ -330,7 +327,6 @@
           Baca kata Arab sebelum kereta lewat!
         </p>
 
-        <!-- Info Target Misi -->
         <div class="grid grid-cols-3 gap-2 bg-slate-50 rounded-2xl p-3 border-2 border-slate-100">
           <div>
             <div class="text-[11px] font-bold text-slate-400">Soal</div>
@@ -347,7 +343,6 @@
         </div>
       </div>
 
-      <!-- Tombol Mulai Ronde -->
       <div class="pt-4">
         <button onclick="startGameplay()" class="btn-3d btn-orange-3d w-full py-4 rounded-2xl text-white font-display font-bold text-xl flex items-center justify-center gap-2">
           <span>🚀</span>
@@ -357,15 +352,14 @@
     </section>
 
     <!-- ===================================================================== -->
-    <!-- 4. LAYAR GAMEPLAY INTERAKTIF (Semua 5 Mode Game Bisa Dimainkan!)      -->
+    <!-- 4. LAYAR GAMEPLAY INTERAKTIF                                          -->
     <!-- ===================================================================== -->
     <section id="screen-gameplay" class="hidden flex-1 flex flex-col p-4 overflow-y-auto screen-fade">
-      <!-- Konten gameplay dinamis dirender berdasarkan mode yang dipilih -->
       <div id="gameplay-container" class="flex-1 flex flex-col justify-between"></div>
     </section>
 
     <!-- ===================================================================== -->
-    <!-- 5. LAYAR KEMENANGAN (VICTORY SCREEN + KONFETI + SKOR)                 -->
+    <!-- 5. LAYAR KEMENANGAN (VICTORY SCREEN)                                  -->
     <!-- ===================================================================== -->
     <section id="screen-victory" class="hidden flex-1 flex flex-col justify-between p-5 text-center screen-fade relative overflow-hidden">
       <div id="confetti-layer" class="pointer-events-none absolute inset-0 overflow-hidden"></div>
@@ -384,14 +378,12 @@
           Kamu berhasil menyelesaikan tantangan dengan luar biasa!
         </p>
 
-        <!-- Perolehan Bintang -->
         <div class="flex justify-center gap-2 text-4xl mb-5">
           <span class="drop-shadow">⭐</span>
           <span class="drop-shadow">⭐</span>
           <span class="drop-shadow">⭐</span>
         </div>
 
-        <!-- Ringkasan Skor -->
         <div class="grid grid-cols-2 gap-3 bg-amber-50 rounded-2xl p-3.5 border-2 border-amber-200">
           <div>
             <div class="text-xs font-bold text-amber-700">Skor Ronde Ini</div>
@@ -436,10 +428,10 @@
               <span class="text-xl">🔊</span>
               <div>
                 <div class="font-bold text-sm text-slate-800">Efek Suara Game</div>
-                <div class="text-[11px] font-semibold text-slate-400">Suara klik, benar & menang</div>
+                <div class="text-[11px] font-semibold text-slate-400">Suara klik, benar &amp; menang</div>
               </div>
             </div>
-            <button id="toggle-sfx" onclick="toggleSetting('sfx')" class="w-14 h-8 rounded-full bg-emerald-500 p-1 transition-colors flex items-center justify-end">
+            <button id="toggle-sfx" onclick="toggleSetting('sfx')" class="w-14 h-8 rounded-full bg-emerald-500 p-1 transition-colors flex items-center justify-end cursor-pointer">
               <span class="w-6 h-6 rounded-full bg-white shadow"></span>
             </button>
           </div>
@@ -454,10 +446,10 @@
               </div>
             </div>
             <div class="grid grid-cols-2 gap-2">
-              <button id="speed-normal" onclick="setSpeechSpeed('normal')" class="py-2 rounded-xl font-extrabold text-xs bg-indigo-600 text-white shadow">
+              <button id="speed-normal" onclick="setSpeechSpeed('normal')" class="py-2 rounded-xl font-extrabold text-xs bg-indigo-600 text-white shadow cursor-pointer">
                 🐇 Normal (1.0x)
               </button>
-              <button id="speed-slow" onclick="setSpeechSpeed('slow')" class="py-2 rounded-xl font-extrabold text-xs bg-white text-slate-600 border border-slate-200">
+              <button id="speed-slow" onclick="setSpeechSpeed('slow')" class="py-2 rounded-xl font-extrabold text-xs bg-white text-slate-600 border border-slate-200 cursor-pointer">
                 🐢 Lambat (0.75x)
               </button>
             </div>
@@ -470,13 +462,13 @@
               <div class="font-bold text-sm text-slate-800">Pilih Jilid Kitab</div>
             </div>
             <div class="grid grid-cols-3 gap-2">
-              <button onclick="setJilid(1)" id="jilid-btn-1" class="jilid-btn py-2 rounded-xl font-extrabold text-xs bg-amber-400 text-amber-950 border-2 border-amber-500">
+              <button onclick="setJilid(1)" id="jilid-btn-1" class="jilid-btn py-2 rounded-xl font-extrabold text-xs bg-amber-400 text-amber-950 border-2 border-amber-500 cursor-pointer">
                 Jilid 1
               </button>
-              <button onclick="setJilid(2)" id="jilid-btn-2" class="jilid-btn py-2 rounded-xl font-extrabold text-xs bg-white text-slate-600 border-2 border-slate-200">
+              <button onclick="setJilid(2)" id="jilid-btn-2" class="jilid-btn py-2 rounded-xl font-extrabold text-xs bg-white text-slate-600 border-2 border-slate-200 cursor-pointer">
                 Jilid 2
               </button>
-              <button onclick="setJilid(3)" id="jilid-btn-3" class="jilid-btn py-2 rounded-xl font-extrabold text-xs bg-white text-slate-600 border-2 border-slate-200">
+              <button onclick="setJilid(3)" id="jilid-btn-3" class="jilid-btn py-2 rounded-xl font-extrabold text-xs bg-white text-slate-600 border-2 border-slate-200 cursor-pointer">
                 Jilid 3
               </button>
             </div>
@@ -484,21 +476,19 @@
 
           <!-- Tombol Pasang App (PWA) & Reset Progres -->
           <div class="pt-1 flex flex-col gap-2">
-            <button onclick="installPWA()" class="btn-3d btn-blue-3d w-full py-2.5 rounded-2xl text-white font-display font-bold text-sm flex items-center justify-center gap-2">
+            <button id="btn-install-pwa" onclick="installPWA()" class="btn-3d btn-blue-3d w-full py-2.5 rounded-2xl text-white font-display font-bold text-sm flex items-center justify-center gap-2">
               <span>📲</span>
               <span>Pasang Aplikasi (PWA)</span>
             </button>
-            <button onclick="resetProgress()" class="w-full py-2 rounded-xl text-xs font-extrabold text-rose-500 hover:bg-rose-50 transition-colors">
-              Reset Skor & Progres
+            <button onclick="resetProgress()" class="w-full py-2 rounded-xl text-xs font-extrabold text-rose-500 hover:bg-rose-50 transition-colors cursor-pointer">
+              Reset Skor &amp; Progres
             </button>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- ===================================================================== -->
-    <!-- TOAST / FEEDBACK BANNER & KONFIRMASI KELUAR (Tanpa alert/confirm)     -->
-    <!-- ===================================================================== -->
+    <!-- Toast Notification -->
     <div id="toast-banner" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-2xl shadow-xl font-display font-bold text-sm text-white flex items-center gap-2 transition-all">
       <span id="toast-icon">✨</span>
       <span id="toast-text">Pesan</span>
@@ -526,7 +516,7 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- LOGIKA APLIKASI, DATA GAME & WEB AUDIO API SOUND EFFECTS              -->
+  <!-- LOGIKA APLIKASI, DATA GAME, PWA SERVICE WORKER & WEB AUDIO API        -->
   <!-- ===================================================================== -->
   <script>
     // --- 1. WEB AUDIO API (Efek Suara Ceria Tanpa File Eksternal) ---
@@ -564,9 +554,9 @@
         this.playTone(660, 'triangle', 0.1, 0.05, 0.14);
       },
       correct() {
-        this.playTone(523.25, 'triangle', 0.12, 0, 0.18);    // C5
-        this.playTone(659.25, 'triangle', 0.12, 0.09, 0.18); // E5
-        this.playTone(783.99, 'triangle', 0.22, 0.18, 0.2);  // G5
+        this.playTone(523.25, 'triangle', 0.12, 0, 0.18);
+        this.playTone(659.25, 'triangle', 0.12, 0.09, 0.18);
+        this.playTone(783.99, 'triangle', 0.22, 0.18, 0.2);
       },
       wrong() {
         this.playTone(300, 'sawtooth', 0.15, 0, 0.12);
@@ -584,15 +574,17 @@
     function speakArabic(text) {
       AudioFX.click();
       if ('speechSynthesis' in window) {
-        window.speechSynthesis.cancel();
-        const utter = new SpeechSynthesisUtterance(text);
-        utter.lang = 'ar-SA';
-        utter.rate = state.settings.speechSpeed === 'slow' ? 0.72 : 0.98;
-        window.speechSynthesis.speak(utter);
-        showToast('🔊 Memutar suara bacaan Arab...', 'bg-indigo-600');
-      } else {
-        showToast('🔊 Suara contoh diputar!', 'bg-indigo-600');
+        try {
+          window.speechSynthesis.cancel();
+          const utter = new SpeechSynthesisUtterance(text);
+          utter.lang = 'ar-SA';
+          utter.rate = state.settings.speechSpeed === 'slow' ? 0.72 : 0.98;
+          window.speechSynthesis.speak(utter);
+          showToast('🔊 Memutar suara bacaan Arab...', 'bg-indigo-600');
+          return;
+        } catch (e) {}
       }
+      showToast('🔊 Suara contoh diputar!', 'bg-indigo-600');
     }
 
     // --- 2. DATA 5 MODE GAME & BANK SOAL DURUSUL LUGHAH ---
@@ -788,8 +780,9 @@
       }
     ];
 
-    // --- 3. STATE APLIKASI ---
-    const state = {
+    // --- 3. STATE APLIKASI & PERSISTENSI LOKAL ---
+    const STORAGE_KEY = 'qiraah_kids_zip_v2_state';
+    const defaultState = {
       stars: 24,
       streak: 3,
       trophies: 2,
@@ -806,7 +799,43 @@
       }
     };
 
-    // --- 4. RENDER KARTU MODE GAME DI LOBBY (MINIMALIS & IKONIK) ---
+    function loadSavedState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return { ...defaultState, settings: { ...defaultState.settings } };
+        const parsed = JSON.parse(raw);
+        return {
+          ...defaultState,
+          stars: Number.isFinite(parsed.stars) ? parsed.stars : defaultState.stars,
+          streak: Number.isFinite(parsed.streak) ? parsed.streak : defaultState.streak,
+          trophies: Number.isFinite(parsed.trophies) ? parsed.trophies : defaultState.trophies,
+          selectedModeId: GAME_MODES.some(m => m.id === parsed.selectedModeId) ? parsed.selectedModeId : defaultState.selectedModeId,
+          settings: {
+            sfx: typeof parsed.settings?.sfx === 'boolean' ? parsed.settings.sfx : defaultState.settings.sfx,
+            speechSpeed: ['normal', 'slow'].includes(parsed.settings?.speechSpeed) ? parsed.settings.speechSpeed : defaultState.settings.speechSpeed,
+            jilid: [1, 2, 3].includes(parsed.settings?.jilid) ? parsed.settings.jilid : defaultState.settings.jilid
+          }
+        };
+      } catch (e) {
+        return { ...defaultState, settings: { ...defaultState.settings } };
+      }
+    }
+
+    const state = loadSavedState();
+
+    function saveProgress() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          stars: state.stars,
+          streak: state.streak,
+          trophies: state.trophies,
+          selectedModeId: state.selectedModeId,
+          settings: state.settings
+        }));
+      } catch (e) {}
+    }
+
+    // --- 4. RENDER KARTU MODE GAME DI LOBBY ---
     function renderGameModes() {
       const grid = document.getElementById('game-modes-grid');
       grid.innerHTML = '';
@@ -825,7 +854,6 @@
           ${mode.borderCard}
         `;
 
-        // Lencana Nomor Level (#1 - #5) + Bintang Progres (★ 3/3)
         const levelBadge = `
           <span class="absolute top-2.5 left-2.5 bg-white/90 text-slate-700 font-display font-bold text-[10px] px-2 py-0.5 rounded-full shadow-xs border border-slate-100">
             #${mode.num}
@@ -884,6 +912,7 @@
     function selectGameMode(modeId) {
       AudioFX.select();
       state.selectedModeId = modeId;
+      saveProgress();
       renderGameModes();
     }
 
@@ -966,7 +995,6 @@
       const q = mode.questions[state.currentQuestionIdx];
       const container = document.getElementById('gameplay-container');
 
-      // MODE 1: MUFRADAT & GAMBAR (Voice / Mic Simulation)
       if (mode.id === 'mufradat') {
         container.innerHTML = `
           <div class="bg-white rounded-[32px] border-4 border-emerald-200 p-5 text-center shadow-lg my-auto">
@@ -990,18 +1018,15 @@
 
           <div class="bg-white/90 rounded-3xl border-2 border-indigo-100 p-4 text-center mt-4">
             <p class="text-xs font-bold text-slate-500 mb-3">
-              Tekan mikrofon lalu ucapkan dengan suara lantang & ceria!
+              Tekan mikrofon lalu ucapkan dengan suara lantang &amp; ceria!
             </p>
             <button id="mic-btn" onclick="simulateVoiceAnswer('${q.arabic}')" class="btn-3d btn-blue-3d w-full py-4 rounded-2xl text-white font-display font-bold text-lg flex items-center justify-center gap-2.5">
               <span class="text-2xl">🎙️</span>
-              <span id="mic-label">Tekan & Ucapkan</span>
+              <span id="mic-label">Tekan &amp; Ucapkan</span>
             </button>
           </div>
         `;
-      }
-
-      // MODE 2: LENGKAPI KALIMAT (Pilihan Kata + Baca)
-      else if (mode.id === 'lengkapi') {
+      } else if (mode.id === 'lengkapi') {
         const optionsHtml = q.options.map(opt => `
           <button onclick="checkFillBlank('${opt}', '${q.correct}', '${q.full}')" class="btn-3d btn-white-3d py-3.5 rounded-2xl font-arabic text-2xl font-bold text-slate-800 hover:border-amber-400">
             ${opt}
@@ -1034,10 +1059,7 @@
             </div>
           </div>
         `;
-      }
-
-      // MODE 3: BACA KISAH NYARING (Qira'ah Jahriyyah)
-      else if (mode.id === 'kisah') {
+      } else if (mode.id === 'kisah') {
         const allSentencesHtml = mode.questions.map((item, idx) => {
           const isCurrent = idx === state.currentQuestionIdx;
           const isDone = idx < state.currentQuestionIdx;
@@ -1047,7 +1069,7 @@
                 <span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full ${isCurrent ? 'bg-amber-500 text-white' : isDone ? 'bg-emerald-500 text-white' : 'bg-slate-200 text-slate-600'}">
                   ${isCurrent ? '🎙️ Giliran Dibaca' : isDone ? '✓ Selesai' : `Kalimat ${idx + 1}`}
                 </span>
-                <button onclick="speakArabic('${item.sentence}')" class="text-xs font-extrabold text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-xl">
+                <button onclick="speakArabic('${item.sentence}')" class="text-xs font-extrabold text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-xl cursor-pointer">
                   🔊 Dengar
                 </button>
               </div>
@@ -1067,7 +1089,7 @@
               <span class="text-xs font-extrabold text-rose-700 bg-rose-100 px-3 py-1 rounded-full">
                 📖 ${mode.storyTitle}
               </span>
-              <button onclick="toggleStoryMeanings()" class="text-xs font-extrabold text-amber-700 bg-amber-100 px-3 py-1 rounded-full">
+              <button onclick="toggleStoryMeanings()" class="text-xs font-extrabold text-amber-700 bg-amber-100 px-3 py-1 rounded-full cursor-pointer">
                 💡 Intip Arti
               </button>
             </div>
@@ -1083,10 +1105,7 @@
             </button>
           </div>
         `;
-      }
-
-      // MODE 4: TEBAK GAMBAR (Pilihan Ganda 2x2 Tombol 3D)
-      else if (mode.id === 'tebak') {
+      } else if (mode.id === 'tebak') {
         const optionsHtml = q.options.map(opt => `
           <button onclick="checkPictureChoice(this, '${opt}', '${q.correct}')" class="btn-3d btn-white-3d py-4 px-2 rounded-2xl font-arabic text-2xl sm:text-3xl font-bold text-slate-800 hover:border-sky-400">
             ${opt}
@@ -1111,14 +1130,10 @@
             ${optionsHtml}
           </div>
         `;
-      }
-
-      // MODE 5: BACA GAMBAR LEWAT (Kereta Cepat + Timer 8 Detik)
-      else if (mode.id === 'kereta') {
+      } else if (mode.id === 'kereta') {
         state.trainSecondsLeft = 8;
         container.innerHTML = `
           <div class="bg-gradient-to-b from-sky-100 to-amber-50 rounded-[32px] border-4 border-purple-300 p-5 text-center shadow-lg relative overflow-hidden my-auto">
-            <!-- Timer Bar 8 Detik -->
             <div class="flex items-center justify-between text-xs font-extrabold text-purple-800 mb-1.5">
               <span>⏱️ Waktu Kereta Lewat</span>
               <span id="train-timer-text" class="bg-purple-200 px-2.5 py-0.5 rounded-full">8 detik</span>
@@ -1127,16 +1142,13 @@
               <div id="train-timer-bar" class="h-full bg-gradient-to-r from-emerald-400 via-amber-400 to-rose-500 rounded-full transition-all duration-1000" style="width: 100%"></div>
             </div>
 
-            <!-- Ilustrasi Kereta & Gerbong Gambar -->
             <div class="relative py-2">
               <div class="inline-flex items-center justify-center relative train-chug">
                 <span class="text-6xl">🚂</span>
                 <span class="smoke-puff absolute -top-2 left-2 text-2xl">💨</span>
               </div>
-              <!-- Rel Kereta -->
               <div class="w-full h-2 bg-amber-800/30 rounded-full my-2"></div>
 
-              <!-- Gerbong Kartu Gambar -->
               <div class="bg-white rounded-3xl border-4 border-amber-400 p-4 shadow-md max-w-[240px] mx-auto">
                 <div class="text-6xl mb-2">${q.emoji}</div>
                 <div class="font-arabic text-3xl font-bold text-slate-800">${q.arabic}</div>
@@ -1157,7 +1169,6 @@
       }
     }
 
-    // Timer khusus Mode 5 (Kereta Gambar Lewat)
     function startTrainCountdown() {
       clearInterval(state.trainTimer);
       state.trainTimer = setInterval(() => {
@@ -1178,7 +1189,6 @@
       }, 1000);
     }
 
-    // Simulasi Rekam Suara / Pengenalan Ucapan untuk Mode 1, 3, dan 5
     function simulateVoiceAnswer(targetArabic) {
       if (state.isRecording) return;
       state.isRecording = true;
@@ -1200,7 +1210,6 @@
       }, 1150);
     }
 
-    // Validasi Pilihan Ganda Mode 4 (Tebak Gambar)
     function checkPictureChoice(btnEl, selected, correct) {
       if (selected === correct) {
         AudioFX.correct();
@@ -1215,7 +1224,6 @@
       }
     }
 
-    // Validasi Pilihan Kata Mode 2 (Lengkapi Kalimat)
     function checkFillBlank(selected, correct, fullSentence) {
       const slot = document.getElementById('blank-slot');
       if (selected === correct) {
@@ -1264,6 +1272,7 @@
       state.stars += state.sessionScore;
       state.streak += 1;
       state.trophies += 1;
+      saveProgress();
       syncHUDStats();
 
       hideAllScreens();
@@ -1298,7 +1307,20 @@
       document.getElementById('hud-jilid-badge').textContent = `Jilid ${state.settings.jilid}`;
     }
 
-    // --- 8. MODAL SETELAN & KONFIRMASI KELUAR ---
+    // --- 8. MODAL SETELAN, PWA SERVICE WORKER (./sw.js) & KONFIRMASI KELUAR ---
+    let deferredInstallPrompt = null;
+
+    function setupPWA() {
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+      });
+
+      if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost')) {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      }
+    }
+
     function openSettings() {
       AudioFX.click();
       document.getElementById('modal-settings').classList.remove('hidden');
@@ -1311,6 +1333,7 @@
 
     function toggleSetting(key) {
       state.settings[key] = !state.settings[key];
+      saveProgress();
       const btn = document.getElementById(`toggle-${key}`);
       if (state.settings[key]) {
         btn.classList.remove('bg-slate-300', 'justify-start');
@@ -1322,39 +1345,66 @@
       }
     }
 
-    function setSpeechSpeed(speed) {
+    function applySettingsUI() {
+      const sfxBtn = document.getElementById('toggle-sfx');
+      if (sfxBtn) {
+        if (state.settings.sfx) {
+          sfxBtn.className = 'w-14 h-8 rounded-full bg-emerald-500 p-1 transition-colors flex items-center justify-end cursor-pointer';
+        } else {
+          sfxBtn.className = 'w-14 h-8 rounded-full bg-slate-300 p-1 transition-colors flex items-center justify-start cursor-pointer';
+        }
+      }
+      setSpeechSpeed(state.settings.speechSpeed, false);
+      setJilid(state.settings.jilid, false);
+    }
+
+    function setSpeechSpeed(speed, playSound = true) {
       state.settings.speechSpeed = speed;
-      AudioFX.click();
+      saveProgress();
+      if (playSound) AudioFX.click();
       const normalBtn = document.getElementById('speed-normal');
       const slowBtn = document.getElementById('speed-slow');
+      if (!normalBtn || !slowBtn) return;
       if (speed === 'normal') {
-        normalBtn.className = 'py-2 rounded-xl font-extrabold text-xs bg-indigo-600 text-white shadow';
-        slowBtn.className = 'py-2 rounded-xl font-extrabold text-xs bg-white text-slate-600 border border-slate-200';
+        normalBtn.className = 'py-2 rounded-xl font-extrabold text-xs bg-indigo-600 text-white shadow cursor-pointer';
+        slowBtn.className = 'py-2 rounded-xl font-extrabold text-xs bg-white text-slate-600 border border-slate-200 cursor-pointer';
       } else {
-        slowBtn.className = 'py-2 rounded-xl font-extrabold text-xs bg-indigo-600 text-white shadow';
-        normalBtn.className = 'py-2 rounded-xl font-extrabold text-xs bg-white text-slate-600 border border-slate-200';
+        slowBtn.className = 'py-2 rounded-xl font-extrabold text-xs bg-indigo-600 text-white shadow cursor-pointer';
+        normalBtn.className = 'py-2 rounded-xl font-extrabold text-xs bg-white text-slate-600 border border-slate-200 cursor-pointer';
       }
     }
 
-    function setJilid(num) {
+    function setJilid(num, showMsg = true) {
       state.settings.jilid = num;
-      AudioFX.select();
+      saveProgress();
+      if (showMsg) AudioFX.select();
       [1, 2, 3].forEach(n => {
         const b = document.getElementById(`jilid-btn-${n}`);
+        if (!b) return;
         if (n === num) {
-          b.className = 'jilid-btn py-2 rounded-xl font-extrabold text-xs bg-amber-400 text-amber-950 border-2 border-amber-500';
+          b.className = 'jilid-btn py-2 rounded-xl font-extrabold text-xs bg-amber-400 text-amber-950 border-2 border-amber-500 cursor-pointer';
         } else {
-          b.className = 'jilid-btn py-2 rounded-xl font-extrabold text-xs bg-white text-slate-600 border-2 border-slate-200';
+          b.className = 'jilid-btn py-2 rounded-xl font-extrabold text-xs bg-white text-slate-600 border-2 border-slate-200 cursor-pointer';
         }
       });
       syncHUDStats();
-      showToast(`📚 Beralih ke Durusul Lughah Jilid ${num}`, 'bg-indigo-600');
+      if (showMsg) {
+        showToast(`📚 Beralih ke Durusul Lughah Jilid ${num}`, 'bg-indigo-600');
+      }
     }
 
-    function installPWA() {
+    async function installPWA() {
       AudioFX.select();
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        await deferredInstallPrompt.userChoice;
+        deferredInstallPrompt = null;
+        closeSettings();
+        showToast('📲 Proses pemasangan aplikasi dimulai!', 'bg-sky-600');
+        return;
+      }
       closeSettings();
-      showToast('📲 Siap dipasang ke Layar Utama HP!', 'bg-sky-600');
+      showToast('📲 Gunakan menu browser (⋮ / Bagikan) untuk Pasang ke Layar Utama!', 'bg-sky-600');
     }
 
     function resetProgress() {
@@ -1362,6 +1412,7 @@
       state.stars = 0;
       state.streak = 0;
       state.trophies = 0;
+      saveProgress();
       syncHUDStats();
       closeSettings();
       showToast('🔄 Skor & progres berhasil di-reset', 'bg-slate-700');
@@ -1398,6 +1449,8 @@
 
     // Inisialisasi Awal
     window.addEventListener('DOMContentLoaded', () => {
+      setupPWA();
+      applySettingsUI();
       syncHUDStats();
       renderGameModes();
     });
