@@ -1,7 +1,7 @@
 /* Service Worker — Qira'ah Kids
    - Precache aplikasi inti saat pertama dibuka.
    - HTML: network-first (agar pembaruan cepat sampai), fallback cache saat offline.
-   - Aset lain (JS, CSS, gambar, font, Tailwind CDN): cache-first, diisi saat dipakai.
+   - Aset lain (gambar, font Google): cache-first, diisi saat dipakai.
 */
 const CACHE = 'qiraah-kids-v2';
 const CORE = [
@@ -10,10 +10,7 @@ const CORE = [
   './manifest.json',
   './icon.svg',
   './icon-192.png',
-  './icon-512.png',
-  './css/styles.css',
-  './js/data.js',
-  './js/app.js'
+  './icon-512.png'
 ];
 
 self.addEventListener('install', (event) => {
@@ -56,7 +53,7 @@ self.addEventListener('fetch', (event) => {
     caches.match(req).then((cached) => {
       if (cached) return cached;
       return fetch(req).then((res) => {
-        // Simpan respons sukses atau opaque (CDN lintas-asal seperti Tailwind & Google Fonts)
+        // Simpan respons sukses atau opaque (Google Fonts lintas-asal)
         if (res && (res.ok || res.type === 'opaque')) {
           const copy = res.clone();
           caches.open(CACHE).then((c) => c.put(req, copy)).catch(() => {});

@@ -3,15 +3,17 @@ QIRA'AH KIDS - DURUSUL LUGHAH PWA (v2)
 
 ISI PAKET
 ---------
-index.html        Halaman utama (markup saja, tanpa skrip sisipan)
-css/styles.css    Gaya tambahan untuk game
-js/data.js        Data kurikulum: bab, kalimat, teks bacaan, bank kosakata gambar
-js/app.js         Logika aplikasi: mode game, pengenalan suara, skor, lencana
+index.html        Seluruh aplikasi dalam SATU file (HTML + CSS + JavaScript + data).
+                  Cukup buka dua kali, atau unggah file ini ke hosting.
 sw.js             Service Worker untuk mode offline
 manifest.json     Konfigurasi instalasi PWA
 icon.svg          Ikon sumber (vektor)
-icon-192.png      Ikon 192x192 (dibutuhkan Android/PWABuilder)
-icon-512.png      Ikon 512x512 (dibutuhkan Android/PWABuilder)
+icon-192.png      Ikon 192x192 (Android/PWABuilder)
+icon-512.png      Ikon 512x512 (Android/PWABuilder)
+
+PENTING: Jika membuka dari dalam zip, EKSTRAK dulu seluruh isinya. Jangan
+menyalin hanya index.html ke tempat lain, karena sw.js dan ikon ikut dibutuhkan
+untuk pasang aplikasi dan mode offline.
 
 MODE GAME (5 mode)
 ------------------
@@ -28,10 +30,12 @@ MODE GAME (5 mode)
 CARA MENJALANKAN
 ----------------
 1. Unggah SELURUH isi folder ini ke hosting HTTPS (GitHub Pages, Netlify, Vercel,
-   atau Firebase Hosting). Jangan hanya index.html; css/ dan js/ juga wajib ikut.
+   atau Firebase Hosting). Unggah juga sw.js, manifest.json, dan ketiga ikon.
 2. Buka URL-nya di Chrome Android atau Edge, lalu pilih "Instal aplikasi".
-3. Kunjungan pertama butuh internet (untuk memuat Tailwind dan font). Setelah itu
-   aplikasi bisa dibuka offline.
+3. Tampilan (Tailwind) sudah tertanam di index.html, jadi tidak butuh internet.
+   Font Google (Fredoka, Scheherazade New) dimuat saat online dan disimpan oleh
+   service worker; tanpa font itu aplikasi memakai font sistem (tetap terbaca).
+4. Browser minimal: Chrome/Edge 111+, Safari 16.4+, Firefox 128+.
 
 CARA MEMBUAT APK ANDROID
 ------------------------
