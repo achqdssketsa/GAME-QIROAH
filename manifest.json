@@ -1,0 +1,19 @@
+{
+  "name": "Qira'ah Kids • Durusul Lughah",
+  "short_name": "Qira'ah Kids",
+  "description": "Game edukasi PWA Maharah Qira'ah anak berdasarkan kitab Durusul Lughah al-'Arabiyyah Juz 1, dengan validasi suara.",
+  "id": "./",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#e0f2fe",
+  "theme_color": "#4f46e5",
+  "lang": "id",
+  "icons": [
+    { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#4f46e5">
+  <meta name="description" content="Game edukasi PWA Maharah Qira'ah anak berdasarkan kitab Durusul Lughah al-'Arabiyyah Juz 1 karya Syaikh Dr. V. 'Abdur-Raheem, dengan validasi suara (Qira'ah Jahriyyah).">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Qira'ah Kids">
+  <title>Qira'ah Kids • Durusul Lughah</title>
+
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/svg+xml" href="./icon.svg">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+
+  <!-- Tailwind (CDN). Saat pertama dibuka, pastikan internet aktif agar gaya ter-cache oleh service worker. -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Fredoka"', 'sans-serif'],
+            arabic: ['"Scheherazade New"', '"Noto Naskh Arabic"', 'serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff', 100: '#e0e7ff', 500: '#6366f1', 600: '#4f46e5',
+              700: '#4338ca', 800: '#3730a3', 900: '#312e81',
+            }
+          },
+          boxShadow: {
+            soft: '0 14px 32px -8px rgba(99, 102, 241, 0.22)',
+            card: '0 8px 22px -6px rgba(30, 41, 59, 0.12)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Naskh+Arabic:wght@500;600;700&family=Scheherazade+New:wght@600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="./css/styles.css">
+</head>
+<body class="islamic-pattern text-slate-800 min-h-screen flex flex-col selection:bg-indigo-100 selection:text-indigo-900">
+
+  <div id="confetti-layer" aria-hidden="true"></div>
+
+  <!-- Header -->
+  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b-4 border-indigo-100 shadow-md">
+    <div class="max-w-5xl mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500 text-white flex items-center justify-center shadow-lg border-2 border-white shrink-0 animate-float">
+          <span class="text-2xl leading-none" aria-hidden="true">🕌</span>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-base sm:text-xl font-bold text-indigo-800 tracking-tight truncate">Qira'ah Kids • Durusul Lughah</h1>
+            <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 border border-amber-300 text-amber-800 shrink-0">🎙️ Voice PWA</span>
+          </div>
+          <p class="text-xs text-slate-500 font-medium truncate">Belajar Membaca Nyaring (مَهَارَةُ الْقِرَاءَةِ) • Jilid 1</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-2.5 flex-wrap">
+        <div class="flex items-center gap-1.5 bg-amber-100 border-2 border-amber-300 px-3.5 py-1.5 rounded-2xl" title="Total Bintang">
+          <span class="text-lg" aria-hidden="true">⭐</span>
+          <span id="stat-stars" class="text-sm sm:text-base font-bold text-amber-900">0</span>
+        </div>
+        <div class="flex items-center gap-1.5 bg-orange-100 border-2 border-orange-300 px-3.5 py-1.5 rounded-2xl" title="Jawaban benar beruntun">
+          <span class="text-lg" aria-hidden="true">🔥</span>
+          <span id="stat-streak" class="text-sm sm:text-base font-bold text-orange-900">0</span>
+        </div>
+        <button type="button" id="btn-badges-modal" class="btn-3d inline-flex items-center gap-1.5 bg-purple-100 hover:bg-purple-200 border-2 border-purple-300 text-purple-900 px-3.5 py-1.5 rounded-2xl cursor-pointer" title="Lihat Lencana">
+          <span class="text-lg" aria-hidden="true">🏆</span>
+          <span id="stat-badges" class="text-sm sm:text-base font-bold">0</span>
+        </button>
+        <button type="button" id="btn-pwa-info" class="btn-3d btn-3d-indigo inline-flex items-center gap-1.5 text-white text-xs sm:text-sm font-bold px-3.5 py-2 rounded-2xl cursor-pointer" title="Pasang App & Pengaturan">
+          <span aria-hidden="true">📲</span>
+          <span>Pasang App</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-5xl w-full mx-auto px-3 sm:px-6 py-5 sm:py-6 space-y-5">
+
+    <!-- Pilihan Bab -->
+    <section aria-label="Pilihan Bab Kitab" class="bg-white/95 backdrop-blur-md rounded-3xl p-4 sm:p-6 shadow-xl border-4 border-white space-y-4 relative overflow-hidden">
+      <div class="absolute -top-4 -right-4 text-6xl opacity-15 pointer-events-none select-none" aria-hidden="true">🌈</div>
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div>
+          <div class="inline-flex items-center gap-1.5 bg-indigo-100 text-indigo-700 px-3 py-0.5 rounded-full text-xs font-bold mb-1">
+            <span aria-hidden="true">🎒</span> Petualangan Membaca Arab
+          </div>
+          <h2 class="text-base sm:text-lg font-bold text-slate-800">Assalamu'alaikum, Sahabat! Pilih Bab Pelajaranmu:</h2>
+          <p id="active-chapter-desc" class="text-xs sm:text-sm text-slate-500 mt-0.5"></p>
+        </div>
+        <div id="audio-status-badge" class="inline-flex items-center gap-2 self-start md:self-auto bg-emerald-100 border-2 border-emerald-300 text-emerald-900 px-3.5 py-1.5 rounded-2xl text-xs font-bold shrink-0">
+          <span id="audio-status-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+          <span id="audio-status-text">Suara & Pelafalan (ar-SA) Aktif</span>
+        </div>
+      </div>
+      <div id="chapter-filters" class="flex gap-2 overflow-x-auto pb-1.5 sm:flex-wrap"></div>
+    </section>
+
+    <!-- Pilihan Mode Game -->
+    <section aria-label="Mode Game" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
+      <button type="button" data-mode="vocab" class="mode-btn btn-3d group text-left p-4 rounded-3xl border-4 transition-all cursor-pointer">
+        <div class="flex items-center justify-between">
+          <span class="w-11 h-11 rounded-2xl bg-white/25 flex items-center justify-center text-2xl" aria-hidden="true">🍎</span>
+          <span class="mode-ar ar-text text-xl font-bold">مُفْرَدَاتٌ</span>
+        </div>
+        <div class="mt-2 font-bold text-sm sm:text-base">1. Mufradat &amp; Gambar</div>
+        <p class="mode-sub text-xs mt-0.5">Ucapkan frasa Arabnya ke mikrofon!</p>
+      </button>
+
+      <button type="button" data-mode="sentence" class="mode-btn btn-3d group text-left p-4 rounded-3xl border-4 transition-all cursor-pointer">
+        <div class="flex items-center justify-between">
+          <span class="w-11 h-11 rounded-2xl bg-amber-100 flex items-center justify-center text-2xl" aria-hidden="true">🧩</span>
+          <span class="mode-ar ar-text text-xl font-bold">جُمْلَةٌ مُفِيدَةٌ</span>
+        </div>
+        <div class="mt-2 font-bold text-sm sm:text-base">2. Lengkapi Kalimat</div>
+        <p class="mode-sub text-xs mt-0.5">Sebutkan kata yang tepat atau baca kalimatnya!</p>
+      </button>
+
+      <button type="button" data-mode="reading" class="mode-btn btn-3d group text-left p-4 rounded-3xl border-4 transition-all cursor-pointer">
+        <div class="flex items-center justify-between">
+          <span class="w-11 h-11 rounded-2xl bg-rose-100 flex items-center justify-center text-2xl" aria-hidden="true">📚</span>
+          <span class="mode-ar ar-text text-xl font-bold">قِرَاءَةٌ جَهْرِيَّةٌ</span>
+        </div>
+        <div class="mt-2 font-bold text-sm sm:text-base">3. Baca Kisah Nyaring</div>
+        <p class="mode-sub text-xs mt-0.5">Baca teks cerita kalimat demi kalimat!</p>
+      </button>
+
+      <button type="button" data-mode="image" class="mode-btn btn-3d group text-left p-4 rounded-3xl border-4 transition-all cursor-pointer">
+        <div class="flex items-center justify-between">
+          <span class="w-11 h-11 rounded-2xl bg-indigo-100 flex items-center justify-center text-2xl" aria-hidden="true">🖼️</span>
+          <span class="mode-ar ar-text text-xl font-bold">تَخْمِينُ الصُّوَرِ</span>
+        </div>
+        <div class="mt-2 font-bold text-sm sm:text-base">4. Tebak Gambar</div>
+        <p class="mode-sub text-xs mt-0.5">Lihat gambarnya, pilih kata Arab yang tepat!</p>
+      </button>
+
+      <button type="button" data-mode="pass" class="mode-btn btn-3d group text-left p-4 rounded-3xl border-4 transition-all cursor-pointer">
+        <div class="flex items-center justify-between">
+          <span class="w-11 h-11 rounded-2xl bg-purple-100 flex items-center justify-center text-2xl" aria-hidden="true">🚂</span>
+          <span class="mode-ar ar-text text-xl font-bold">قِرَاءَةُ الصُّوَرِ</span>
+        </div>
+        <div class="mt-2 font-bold text-sm sm:text-base">5. Baca Gambar Lewat</div>
+        <p class="mode-sub text-xs mt-0.5">Baca kata Arab sebelum gambarnya lewat!</p>
+      </button>
+    </section>
+
+    <!-- Area Game -->
+    <section id="game-stage" aria-live="polite" class="bg-white/95 backdrop-blur-md rounded-3xl p-5 sm:p-8 shadow-xl border-4 border-white"></section>
+
+  </main>
+
+  <footer class="bg-white/80 backdrop-blur border-t-2 border-indigo-100 mt-6">
+    <div class="max-w-5xl mx-auto px-4 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500 font-medium">
+      <p>🌙 <strong class="text-indigo-700">Qira'ah Kids PWA</strong> • Belajar Membaca Bahasa Arab Menyenangkan &amp; Interaktif</p>
+      <p>⭐ Bintang &amp; lencana tersimpan otomatis di perangkat</p>
+    </div>
+  </footer>
+
+  <!-- Modal Lencana -->
+  <div id="modal-badges" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-100 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-extrabold text-slate-900 flex items-center gap-2"><span aria-hidden="true">🏅</span><span>Lencana Qira'ah Anak</span></h3>
+        <button type="button" data-close-modal="modal-badges" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 font-bold text-slate-600 cursor-pointer" aria-label="Tutup">✕</button>
+      </div>
+      <p class="text-xs text-slate-500">Kumpulkan bintang dan jawaban beruntun untuk membuka lencana semangat belajar bahasa Arab!</p>
+      <div id="badges-list" class="grid grid-cols-1 gap-2.5 max-h-80 overflow-y-auto pr-1"></div>
+    </div>
+  </div>
+
+  <!-- Modal Pasang App & Reset -->
+  <div id="modal-pwa" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-100 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-extrabold text-slate-900 flex items-center gap-2"><span aria-hidden="true">📲</span><span>Pasang App &amp; Pengaturan</span></h3>
+        <button type="button" data-close-modal="modal-pwa" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 font-bold text-slate-600 cursor-pointer" aria-label="Tutup">✕</button>
+      </div>
+
+      <button type="button" id="btn-install-pwa" class="hidden w-full items-center justify-center gap-2 bg-brand-700 hover:bg-brand-800 text-white text-sm font-extrabold py-3 px-4 rounded-2xl shadow-md cursor-pointer">
+        <span aria-hidden="true">📲</span><span>Instal Aplikasi Sekarang</span>
+      </button>
+
+      <div class="space-y-2.5 text-xs sm:text-sm text-slate-600 leading-relaxed">
+        <div class="bg-emerald-50/80 border border-emerald-200 rounded-2xl p-3 space-y-1">
+          <div class="font-extrabold text-emerald-900">🤖 Android (Chrome / Edge):</div>
+          <p class="text-xs text-emerald-800">Ketuk menu titik tiga (<strong>⋮</strong>) di pojok kanan atas, lalu pilih <strong>"Instal aplikasi"</strong> atau <strong>"Tambahkan ke Layar utama"</strong>.</p>
+        </div>
+        <div class="bg-amber-50/80 border border-amber-200 rounded-2xl p-3 space-y-1">
+          <div class="font-extrabold text-amber-900">🍎 iPhone / iPad (Safari):</div>
+          <p class="text-xs text-amber-800">Ketuk tombol <strong>Bagikan</strong> di bilah bawah Safari, gulir ke bawah, lalu pilih <strong>"Tambahkan ke Layar Utama"</strong>.</p>
+        </div>
+        <p id="sw-status-detail" class="text-xs bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-slate-600">Memeriksa mode offline...</p>
+      </div>
+
+      <div id="reset-confirm-box" class="hidden bg-rose-50 border border-rose-200 rounded-2xl p-3.5 space-y-2.5">
+        <p class="text-xs font-bold text-rose-800">Yakin ingin mereset semua bintang, streak, dan lencana?</p>
+        <div class="flex gap-2">
+          <button type="button" id="btn-confirm-reset" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold cursor-pointer">Ya, Reset</button>
+          <button type="button" id="btn-cancel-reset" class="px-3.5 py-2 rounded-xl bg-white border border-rose-200 text-rose-700 text-xs font-bold cursor-pointer">Batal</button>
+        </div>
+      </div>
+
+      <div class="pt-2 flex items-center justify-between gap-2">
+        <button type="button" id="btn-ask-reset" class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold cursor-pointer">Reset Progres</button>
+        <button type="button" data-close-modal="modal-pwa" class="px-4 py-2 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold cursor-pointer">Selesai</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="./js/data.js" defer></script>
+  <script src="./js/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,63 @@
+QIRA'AH KIDS - DURUSUL LUGHAH PWA (v2)
+======================================
+
+ISI PAKET
+---------
+index.html        Halaman utama (markup saja, tanpa skrip sisipan)
+css/styles.css    Gaya tambahan untuk game
+js/data.js        Data kurikulum: bab, kalimat, teks bacaan, bank kosakata gambar
+js/app.js         Logika aplikasi: mode game, pengenalan suara, skor, lencana
+sw.js             Service Worker untuk mode offline
+manifest.json     Konfigurasi instalasi PWA
+icon.svg          Ikon sumber (vektor)
+icon-192.png      Ikon 192x192 (dibutuhkan Android/PWABuilder)
+icon-512.png      Ikon 512x512 (dibutuhkan Android/PWABuilder)
+
+MODE GAME (5 mode)
+------------------
+1. Mufradat & Gambar     : lihat gambar/kata, ucapkan frasa Arab ke mikrofon.
+2. Lengkapi Kalimat      : pilih kata yang tepat lalu baca kalimat lengkapnya.
+3. Baca Kisah Nyaring    : baca teks cerita kalimat demi kalimat.
+4. Tebak Gambar          : gambar muncul dengan hitung mundur 15 detik; pilih kata
+                           Arab yang tepat. Jawaban benar boleh dilanjutkan dengan
+                           membaca kata itu untuk bonus +2 bintang.
+5. Baca Gambar Lewat     : gambar lewat satu per satu (8 gambar). Baca kata Arab di
+                           kartu sebelum waktu 8 detik habis. Benar 5 dari 8 atau
+                           lebih = "You Win!" dan bonus +5 bintang.
+
+CARA MENJALANKAN
+----------------
+1. Unggah SELURUH isi folder ini ke hosting HTTPS (GitHub Pages, Netlify, Vercel,
+   atau Firebase Hosting). Jangan hanya index.html; css/ dan js/ juga wajib ikut.
+2. Buka URL-nya di Chrome Android atau Edge, lalu pilih "Instal aplikasi".
+3. Kunjungan pertama butuh internet (untuk memuat Tailwind dan font). Setelah itu
+   aplikasi bisa dibuka offline.
+
+CARA MEMBUAT APK ANDROID
+------------------------
+Masukkan URL hosting ke https://www.pwabuilder.com lalu pilih "Android" untuk
+mengunduh file APK/AAB. Ikon PNG sudah disediakan agar proses ini lancar.
+
+CATATAN PENTING
+---------------
+- Pengenalan suara memakai Web Speech API (ar-SA). Paling stabil di Chrome Android
+  dan Edge. Di browser yang tidak mendukung, gunakan tombol "Simulasi Suara" (untuk
+  guru/orang tua).
+- Mikrofon hanya bisa dipakai setelah pengguna menekan tombol mikrofon, dan wajib
+  lewat HTTPS (atau localhost saat pengembangan).
+- Progres (bintang, streak, lencana) disimpan di perangkat masing-masing (localStorage).
+
+CATATAN MATERI (status verifikasi terhadap PDF)
+-----------------------------------------------
+Sumber: Lessons in Arabic Language, Book 1 (Syaikh Dr. V. 'Abdur-Raheem), Jilid 1.
+Pemetaan halaman kitab (nomor halaman tertulis di buku):
+- Hlm. 13-14 (Dars 1-3): kosakata WORD_BANK bab1-3 dan kalimat Dars 3 -- terverifikasi.
+- Hlm. 21-24 (Dars 4-5): huruf jar tempat (في/على) -- sesuai.
+- Hlm. 33-35 (Dars 6): isyarah muannats dan anggota tubuh -- kosakata WORD_BANK bab4-8 terverifikasi.
+- Hlm. 38-44 (Dars 7-9): isyarah dan kalimat tanya -- sebagian sesuai.
+- Hlm. 62 (Dars 11): teks "بيتي" -- READING_PASSAGES r1 sesuai (kalimat 1-3); kalimat 4 perlu dicek.
+- Hlm. 66-80 (Dars 13-20): jamak, mutsanna, dhamir, isyarah jauh/dekat -- pola sesuai,
+  contoh kalimat di aplikasi belum dicocokkan kata demi kata.
+- Dars 21-22 (teks "مَدْرَسَتِي" dan warna): belum diperiksa (halaman di luar pemeriksaan ini).
+- Dars 12, 14, 15 dst. belum ada di aplikasi.
+Periksa ulang sebelum dipakai secara resmi, terutama teks bacaan dan kalimat latihan.
