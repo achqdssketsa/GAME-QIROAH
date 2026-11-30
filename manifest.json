@@ -1,7 +1,7 @@
 {
-  "name": "Qira'ah Kids • Durusul Lughah",
+  "name": "Qira'ah Kids • Madarijud Durus",
   "short_name": "Qira'ah Kids",
-  "description": "Game edukasi PWA Maharah Qira'ah anak berdasarkan kitab Durusul Lughah al-'Arabiyyah Juz 1, dengan validasi suara.",
+  "description": "Game edukasi PWA Maharah Qira'ah anak berdasarkan kitab Madarijud Durus al-'Arabiyyah Juz 1, dengan validasi suara.",
   "id": "./",
   "start_url": "./index.html",
   "scope": "./",

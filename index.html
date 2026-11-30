@@ -1,15 +1,15 @@
 <!DOCTYPE html>
-<!-- Qira'ah Kids • Madarij Ad-Durus (v4). Satu file: cukup buka atau unggah file ini bersama sw.js, manifest.json, dan ikon. -->
+<!-- Qira'ah Kids • Madarijud Durus (v5). Satu file: cukup buka atau unggah file ini bersama sw.js, manifest.json, dan ikon. -->
 <html lang="id">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#4f46e5">
-  <meta name="description" content="Game edukasi PWA Maharah Qira'ah anak berdasarkan kitab Madarij Ad-Durus Al-Arabiyah Juz 1 karya Syaikh Dr. V. 'Abdur-Raheem, dengan validasi suara (Qira'ah Jahriyyah).">
+  <meta name="description" content="Game edukasi PWA Maharah Qira'ah anak berdasarkan kitab Madarijud Durus Al-'Arabiyah Jilid 1 karya Al-Hajj Muhammad Shabri 'Alawi, dengan validasi suara (Qira'ah Jahriyyah).">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Qira'ah Kids">
-  <title>Qira'ah Kids • Madarij Ad-Durus</title>
+  <title>Qira'ah Kids • Madarijud Durus</title>
 
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
@@ -23,7 +23,7 @@
 
   <style>
 /* =====================================================================
-   Qira'ah Kids • Durusul Lughah — v4
+   Qira'ah Kids • Madarijud Durus — v5
    Gaya mengikuti berkas desain "Game UI" (tombol 3D, kartu bulat, HUD ringkas).
    Ditulis sebagai CSS biasa (tanpa Tailwind CDN) agar tetap jalan 100% offline.
    ===================================================================== */
@@ -83,6 +83,7 @@ p, h1, h2, h3 { margin: 0; }
   background: linear-gradient(180deg, #e3f3ff 0%, #fffdf7 50%, #fff6df 100%);
   box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.25);
   overflow: hidden;
+  overflow: clip; /* tidak jadi kontainer scroll, sehingga tidak bisa tergeser ke samping */
 }
 .cloud { position: absolute; pointer-events: none; background: rgba(255, 255, 255, 0.6); border-radius: 999px; filter: blur(1px); }
 .cloud.c1 { top: 56px; left: -32px; width: 112px; height: 48px; }
@@ -482,7 +483,7 @@ p, h1, h2, h3 { margin: 0; }
           <h1 class="brand-title">Qira'ah Kids</h1>
           <span id="hud-jilid" class="badge-jilid">Jilid 1</span>
         </div>
-        <p class="brand-sub">Madarij Ad-Durus</p>
+        <p class="brand-sub">Madarijud Durus</p>
       </div>
     </div>
     <div class="hud-right">
@@ -607,7 +608,7 @@ p, h1, h2, h3 { margin: 0; }
         </div>
 
         <div class="set-box">
-          <div class="set-label"><span class="em" aria-hidden="true">🔖</span><div><div class="set-name">Pilih Bab Latihan</div><div class="set-desc">Soal diambil dari bab yang dipilih</div></div></div>
+          <div class="set-label"><span class="em" aria-hidden="true">🔖</span><div><div class="set-name">Pilih Bab (Dars)</div><div class="set-desc">Soal diambil dari bab yang dipilih</div></div></div>
           <div id="chapter-chips" class="chips"></div>
           <p id="chapter-desc" class="chap-desc"></p>
         </div>
@@ -659,334 +660,406 @@ p, h1, h2, h3 { margin: 0; }
 
 <script>
 /* =============================================================================
-   DATA KURIKULUM — Qira'ah Kids • Durusul Lughah al-'Arabiyyah Jilid 1
-   Sumber: Syaikh Dr. V. 'Abdur-Raheem (berkas pdf-durusul-lughah-jilid-1.pdf).
-   Kosakata di WORD_BANK diverifikasi langsung dari halaman kitab (hlm. 13,14,21,33–35).
-   Item VOCAB_ITEMS ber-id k1-k17 juga dikutip langsung dari kitab. Item lain di
-   VOCAB_ITEMS/SENTENCE_ITEMS/READING_PASSAGES belum diverifikasi baris per baris.
+   DATA KURIKULUM — Qira'ah Kids
+   Sumber: مَدَارِجُ الدُّرُوسِ الْعَرَبِيَّةِ (Madarijud Durus Al-'Arabiyah) Jilid 1
+   Pengarang: Al-Hajj Muhammad Shabri 'Alawi (Cetakan ke-38, 2004).
+   Isi diambil dari transkripsi berkas madarij-durus-arabiyah-jilid1.txt (46 halaman scan):
+   34 Dars, tujuh percakapan (muhadatsah), dan daftar kosa kata (hal. 81–84).
+   Catatan: transkripsi memuat tanda [?] pada bagian scan yang kurang jelas; kalimat di bawah
+   hanya memakai teks yang terbaca jelas. Periksa ulang dengan buku asli sebelum dipakai resmi.
    ============================================================================= */
 
+/* Pilihan bab mengikuti urutan Dars pada kitab (kitab memakai judul "الدَّرْسُ ..." tanpa nama bab,
+   sehingga kelompok di bawah dibuat berdasarkan pokok bahasan tiap rentang Dars). */
 const CHAPTER_FILTERS = [
-      {
-        id: 'all',
-        label: 'Semua Bab',
-        shortLabel: 'Semua (1–22)',
-        desc: 'Semua Bab (Dars 1–22): Isim Isyarah, Sifat, Huruf Jar, Idhafah, Na\'at, Dhamir, Jamak, Bilangan & Qira\'ah.'
-      },
-      {
-        id: 'bab1-3',
-        label: 'Bab 1–3 (Isim Isyarah & Sifat)',
-        shortLabel: 'Bab 1–3',
-        desc: 'Dars 1–3: Isim Isyarah (هَذَا، ذَلِكَ), kata tanya (مَا هَذَا؟، مَنْ هَذَا؟), dan pola Nakirah-Ma\'rifah & Sifat.'
-      },
-      {
-        id: 'bab4-8',
-        label: 'Bab 4–8 (Huruf Jar & Idhafah)',
-        shortLabel: 'Bab 4–8',
-        desc: 'Dars 4–8: Huruf Jar (فِي، عَلَى، مِنْ، إِلَى), Idhafah (كِتَابُ مُحَمَّدٍ), serta Isyarah Muannats (هَذِهِ، تِلْكَ).'
-      },
-      {
-        id: 'bab9-15',
-        label: 'Bab 9–15 (Na\'at & Dhamir)',
-        shortLabel: 'Bab 9–15',
-        desc: 'Dars 9–15: Na\'at-Man\'ut, Dhamir muttashil/munfashil (بَيْتِي، عِنْدِي، هُوَ، هِيَ), dan jamak taksir.'
-      },
-      {
-        id: 'bab16-22',
-        label: 'Bab 16–22 (Jamak, Bilangan & Qira\'ah)',
-        shortLabel: 'Bab 16–22',
-        desc: 'Dars 16–22: Jamak Ghairu \'Aqil, Mutsanna, Bilangan 3–10, Warna (أَحْمَرُ، أَزْرَقُ), dan Bacaan مَدْرَسَتِي.'
-      }
-    ];
-
-    
-const SVG_ART = {
-      house: `<svg viewBox="0 0 120 120" class="svg-art"><rect x="18" y="54" width="84" height="52" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="4"/><polygon points="10,58 60,16 110,58" fill="#0d9488" stroke="#115e59" stroke-width="4" stroke-linejoin="round"/><rect x="49" y="72" width="22" height="34" rx="4" fill="#92400e"/><rect x="27" y="68" width="15" height="15" rx="3" fill="#bae6fd" stroke="#0284c7" stroke-width="2.5"/><rect x="78" y="68" width="15" height="15" rx="3" fill="#bae6fd" stroke="#0284c7" stroke-width="2.5"/></svg>`,
-      mosque: `<svg viewBox="0 0 120 120" class="svg-art"><rect x="24" y="60" width="72" height="46" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="4"/><path d="M32 60 C32 28, 88 28, 88 60 Z" fill="#10b981" stroke="#047857" stroke-width="4"/><line x1="60" y1="14" x2="60" y2="28" stroke="#d97706" stroke-width="3.5" stroke-linecap="round"/><circle cx="60" cy="12" r="4" fill="#f59e0b"/><path d="M49 106 V82 A11 11 0 0 1 71 82 V106 Z" fill="#0f766e"/><rect x="12" y="34" width="10" height="72" rx="4" fill="#d1fae5" stroke="#059669" stroke-width="3"/><polygon points="10,34 17,20 24,34" fill="#f59e0b"/></svg>`,
-      book: `<svg viewBox="0 0 120 120" class="svg-art"><rect x="24" y="20" width="72" height="82" rx="10" fill="#0f766e" stroke="#134e4a" stroke-width="4"/><rect x="34" y="20" width="56" height="82" rx="6" fill="#14b8a6"/><rect x="44" y="34" width="36" height="18" rx="4" fill="#fef3c7"/><line x1="46" y1="64" x2="78" y2="64" stroke="#ccfbf1" stroke-width="4" stroke-linecap="round"/><line x1="46" y1="76" x2="72" y2="76" stroke="#ccfbf1" stroke-width="4" stroke-linecap="round"/></svg>`,
-      pen: `<svg viewBox="0 0 120 120" class="svg-art"><g transform="rotate(-35 60 60)"><rect x="48" y="18" width="24" height="66" rx="6" fill="#f59e0b" stroke="#b45309" stroke-width="3.5"/><polygon points="48,84 72,84 60,106" fill="#fef3c7" stroke="#b45309" stroke-width="3.5"/><polygon points="56,98 64,98 60,106" fill="#1e293b"/><rect x="48" y="30" width="24" height="8" fill="#0d9488"/></g></svg>`,
-      key: `<svg viewBox="0 0 120 120" class="svg-art"><circle cx="40" cy="60" r="20" fill="#fde68a" stroke="#d97706" stroke-width="5"/><circle cx="40" cy="60" r="7" fill="#ffffff" stroke="#d97706" stroke-width="3"/><rect x="58" y="55" width="44" height="10" rx="4" fill="#f59e0b" stroke="#b45309" stroke-width="3"/><rect x="80" y="65" width="8" height="13" rx="2" fill="#f59e0b" stroke="#b45309" stroke-width="2.5"/><rect x="92" y="65" width="8" height="16" rx="2" fill="#f59e0b" stroke="#b45309" stroke-width="2.5"/></svg>`,
-      doctor: `<svg viewBox="0 0 120 120" class="svg-art"><circle cx="60" cy="40" r="20" fill="#fed7aa" stroke="#9a3412" stroke-width="3.5"/><path d="M28 102 C28 74, 92 74, 92 102 Z" fill="#ffffff" stroke="#0d9488" stroke-width="4"/><path d="M46 76 C46 92, 74 92, 74 76" fill="none" stroke="#0f766e" stroke-width="4" stroke-linecap="round"/><circle cx="74" cy="88" r="5" fill="#f59e0b"/><circle cx="53" cy="38" r="2.5" fill="#1e293b"/><circle cx="67" cy="38" r="2.5" fill="#1e293b"/><path d="M54 47 Q60 52 66 47" fill="none" stroke="#9a3412" stroke-width="2.5" stroke-linecap="round"/></svg>`,
-      star: `<svg viewBox="0 0 120 120" class="svg-art"><polygon points="60,14 73,43 105,47 81,69 88,101 60,85 32,101 39,69 15,47 47,43" fill="#fbbf24" stroke="#d97706" stroke-width="4" stroke-linejoin="round"/></svg>`,
-      car: `<svg viewBox="0 0 120 120" class="svg-art"><path d="M24 66 L36 42 H84 L96 66 Z" fill="#38bdf8" stroke="#0369a1" stroke-width="3.5" stroke-linejoin="round"/><rect x="14" y="64" width="92" height="24" rx="10" fill="#0284c7" stroke="#0369a1" stroke-width="3.5"/><circle cx="34" cy="90" r="11" fill="#1e293b" stroke="#cbd5e1" stroke-width="3"/><circle cx="86" cy="90" r="11" fill="#1e293b" stroke="#cbd5e1" stroke-width="3"/><rect x="42" y="48" width="15" height="14" rx="2" fill="#e0f2fe"/><rect x="63" y="48" width="15" height="14" rx="2" fill="#e0f2fe"/></svg>`,
-      watch: `<svg viewBox="0 0 120 120" class="svg-art"><rect x="48" y="12" width="24" height="96" rx="6" fill="#92400e"/><circle cx="60" cy="60" r="28" fill="#fef3c7" stroke="#d97706" stroke-width="5"/><line x1="60" y1="60" x2="60" y2="43" stroke="#0f766e" stroke-width="4" stroke-linecap="round"/><line x1="60" y1="60" x2="73" y2="60" stroke="#d97706" stroke-width="4" stroke-linecap="round"/><circle cx="60" cy="60" r="3.5" fill="#1e293b"/></svg>`,
-      window: `<svg viewBox="0 0 120 120" class="svg-art"><rect x="22" y="20" width="76" height="80" rx="8" fill="#bae6fd" stroke="#0f766e" stroke-width="5"/><line x1="60" y1="20" x2="60" y2="100" stroke="#0f766e" stroke-width="4"/><line x1="22" y1="60" x2="98" y2="60" stroke="#0f766e" stroke-width="4"/></svg>`,
-      school: `<svg viewBox="0 0 120 120" class="svg-art"><rect x="16" y="48" width="88" height="58" rx="6" fill="#fef3c7" stroke="#b45309" stroke-width="4"/><polygon points="12,50 60,22 108,50" fill="#0d9488" stroke="#115e59" stroke-width="4"/><circle cx="60" cy="42" r="8" fill="#ffffff" stroke="#d97706" stroke-width="2.5"/><rect x="48" y="74" width="24" height="32" rx="3" fill="#0f766e"/><rect x="24" y="64" width="16" height="16" rx="2" fill="#bae6fd"/><rect x="80" y="64" width="16" height="16" rx="2" fill="#bae6fd"/></svg>`,
-      students: `<svg viewBox="0 0 120 120" class="svg-art"><circle cx="38" cy="44" r="14" fill="#fed7aa" stroke="#9a3412" stroke-width="3"/><path d="M18 96 C18 72, 58 72, 58 96 Z" fill="#0d9488"/><circle cx="82" cy="44" r="14" fill="#fed7aa" stroke="#9a3412" stroke-width="3"/><path d="M62 96 C62 72, 102 72, 102 96 Z" fill="#f59e0b"/></svg>`,
-      colors: `<svg viewBox="0 0 120 120" class="svg-art"><circle cx="42" cy="44" r="20" fill="#ef4444" stroke="#991b1b" stroke-width="3"/><circle cx="78" cy="44" r="20" fill="#3b82f6" stroke="#1e40af" stroke-width="3"/><circle cx="60" cy="76" r="20" fill="#10b981" stroke="#065f46" stroke-width="3"/></svg>`
-    };
-
-    
-const VOCAB_ITEMS = [
-      // --- BAB 1–3 (ISIM ISYARAH & SIFAT) ---
-      { id: 'v1', group: 'bab1-3', bab: 'Dars 1', question: 'مَا هَذَا؟', targetPhrase: 'هَذَا بَيْتٌ', meaning: 'Ini rumah', svg: 'house', hint: 'Ucapkan dengan jelas: هَذَا بَيْتٌ (Hadza baitun).' },
-      { id: 'v2', group: 'bab1-3', bab: 'Dars 1', question: 'مَا هَذَا؟', targetPhrase: 'هَذَا مَسْجِدٌ', meaning: 'Ini masjid', svg: 'mosque', hint: 'Ucapkan dengan jelas: هَذَا مَسْجِدٌ (Hadza masjidun).' },
-      { id: 'v3', group: 'bab1-3', bab: 'Dars 1', question: 'مَا هَذَا؟', targetPhrase: 'هَذَا كِتَابٌ', meaning: 'Ini buku / kitab', svg: 'book', hint: 'Ucapkan dengan jelas: هَذَا كِتَابٌ (Hadza kitabun).' },
-      { id: 'v4', group: 'bab1-3', bab: 'Dars 1', question: 'مَا هَذَا؟', targetPhrase: 'هَذَا قَلَمٌ', meaning: 'Ini pena', svg: 'pen', hint: 'Ucapkan dengan jelas: هَذَا قَلَمٌ (Hadza qalamun).' },
-      { id: 'v5', group: 'bab1-3', bab: 'Dars 1', question: 'مَا هَذَا؟', targetPhrase: 'هَذَا مِفْتَاحٌ', meaning: 'Ini kunci', svg: 'key', hint: 'Ucapkan dengan jelas: هَذَا مِفْتَاحٌ (Hadza miftahun).' },
-      { id: 'v6', group: 'bab1-3', bab: 'Dars 1', question: 'مَنْ هَذَا؟', targetPhrase: 'هَذَا طَبِيبٌ', meaning: 'Ini dokter', svg: 'doctor', hint: 'Kata tanya مَنْ (siapa) dijawab: هَذَا طَبِيبٌ (Hadza thabibun).' },
-      { id: 'v7', group: 'bab1-3', bab: 'Dars 2', question: 'مَا ذَلِكَ؟', targetPhrase: 'ذَلِكَ نَجْمٌ', meaning: 'Itu bintang', svg: 'star', hint: 'Untuk benda jauh gunakan ذَلِكَ: ذَلِكَ نَجْمٌ (Dzalika najmun).' },
-      { id: 'v8', group: 'bab1-3', bab: 'Dars 3', question: 'كَيْفَ الْقَلَمُ؟', targetPhrase: 'الْقَلَمُ مَكْسُورٌ', meaning: 'Pena itu patah', svg: 'pen', hint: 'Pola Ma\'rifah + Khabar: الْقَلَمُ مَكْسُورٌ (Al-qalamu maksurun).' },
-
-      // --- BAB 4–8 (HURUF JAR, IDHAFAH & ISYARAH MUANNATS) ---
-      { id: 'v9', group: 'bab4-8', bab: 'Dars 6', question: 'مَا هَذِهِ؟', targetPhrase: 'هَذِهِ سَيَّارَةٌ', meaning: 'Ini mobil', svg: 'car', hint: 'سَيَّارَةٌ muannats, gunakan هَذِهِ: هَذِهِ سَيَّارَةٌ (Hadzihi sayyaratun).' },
-      { id: 'v10', group: 'bab4-8', bab: 'Dars 6', question: 'مَا هَذِهِ؟', targetPhrase: 'هَذِهِ سَاعَةٌ', meaning: 'Ini jam / arloji', svg: 'watch', hint: 'Ucapkan: هَذِهِ سَاعَةٌ (Hadzihi sa\'atun).' },
-      { id: 'v11', group: 'bab4-8', bab: 'Dars 7', question: 'مَا تِلْكَ؟', targetPhrase: 'تِلْكَ نَافِذَةٌ', meaning: 'Itu jendela', svg: 'window', hint: 'Isyarah jauh muannats memakai تِلْكَ: تِلْكَ نَافِذَةٌ (Tilka nafidzatun).' },
-      { id: 'v12', group: 'bab4-8', bab: 'Dars 7', question: 'مَا تِلْكَ؟', targetPhrase: 'تِلْكَ مَدْرَسَةٌ', meaning: 'Itu sekolah', svg: 'school', hint: 'Ucapkan: تِلْكَ مَدْرَسَةٌ (Tilka madrasatun).' },
-
-      // --- BAB 9–15 (NA'AT & DHAMIR) ---
-      { id: 'v13', group: 'bab9-15', bab: 'Dars 11', question: 'مَا هَذَا؟', targetPhrase: 'هَذَا بَيْتِي', meaning: 'Ini rumahku', svg: 'house', hint: 'Ya mutakallim (ي) menyatakan milikku: هَذَا بَيْتِي (Hadza baiti).' },
-      { id: 'v14', group: 'bab9-15', bab: 'Dars 13', question: 'مَنْ هَؤُلَاءِ؟', targetPhrase: 'هَؤُلَاءِ طُلَّابٌ', meaning: 'Mereka ini para siswa', svg: 'students', hint: 'Isyarah jamak berakal memakai هَؤُلَاءِ: هَؤُلَاءِ طُلَّابٌ.' },
-
-      // --- BAB 16–22 (JAMAK, BILANGAN & WARNA) ---
-      { id: 'v15', group: 'bab16-22', bab: 'Dars 21', question: 'مَا هَذِهِ؟', targetPhrase: 'هَذِهِ مَدْرَسَتِي', meaning: 'Ini sekolahku', svg: 'school', hint: 'Kalimat pembuka Dars 21: هَذِهِ مَدْرَسَتِي (Hadzihi madrasati).' },
-      { id: 'v16', group: 'bab16-22', bab: 'Dars 22', question: 'مَا لَوْنُ الْقَلَمِ؟', targetPhrase: 'هَذَا قَلَمٌ أَحْمَرُ', meaning: 'Ini pena merah', svg: 'colors', hint: 'Na\'at warna merah untuk mudzakkar: هَذَا قَلَمٌ أَحْمَرُ.' },
-      // --- Tambahan: dikutip langsung dari halaman kitab (diverifikasi) ---
-      { id: 'k1',  group: 'bab1-3', bab: 'Dars 1', question: 'مَنْ هَذَا؟', targetPhrase: 'هَذَا مُدَرِّسٌ', meaning: 'Ini seorang guru', emoji: '👨‍🏫', hint: 'Dikutip dari kitab hlm. 13. هَذَا untuk yang dekat.' },
-      { id: 'k2',  group: 'bab1-3', bab: 'Dars 1', question: 'وَمَنْ ذَلِكَ؟', targetPhrase: 'ذَلِكَ إِمَامٌ', meaning: 'Itu seorang imam', emoji: '🕌', hint: 'Dikutip dari kitab hlm. 13. ذَلِكَ untuk yang jauh.' },
-      { id: 'k3',  group: 'bab1-3', bab: 'Dars 1', question: 'مَا ذَلِكَ؟', targetPhrase: 'ذَلِكَ حَجَرٌ', meaning: 'Itu batu', emoji: '🪨', hint: 'Dikutip dari kitab hlm. 13. مَا untuk bertanya benda.' },
-      { id: 'k4',  group: 'bab1-3', bab: 'Dars 1', question: 'مَا هَذَا؟', targetPhrase: 'هَذَا سُكَّرٌ', meaning: 'Ini gula', emoji: '🍬', hint: 'Dikutip dari kitab hlm. 13. Perhatikan tasydid pada huruf kaf.' },
-      { id: 'k5',  group: 'bab1-3', bab: 'Dars 1', question: 'وَمَا ذَلِكَ؟', targetPhrase: 'ذَلِكَ لَبَنٌ', meaning: 'Itu susu', emoji: '🥛', hint: 'Dikutip dari kitab hlm. 13.' },
-      { id: 'k6',  group: 'bab1-3', bab: 'Dars 3', question: 'اِقْرَأْ:', targetPhrase: 'الْبَابُ مَفْتُوحٌ', meaning: 'Pintunya terbuka', emoji: '🚪', hint: 'Dikutip dari kitab hlm. 14. Mubtada dan khabar sama-sama marfu.' },
-      { id: 'k7',  group: 'bab1-3', bab: 'Dars 3', question: 'اِقْرَأْ:', targetPhrase: 'الْقَمَرُ جَمِيلٌ', meaning: 'Bulan itu indah', emoji: '🌙', hint: 'Dikutip dari kitab hlm. 14.' },
-      { id: 'k8',  group: 'bab1-3', bab: 'Dars 3', question: 'اِقْرَأْ:', targetPhrase: 'الْمَاءُ بَارِدٌ', meaning: 'Airnya dingin', emoji: '💧', hint: 'Dikutip dari kitab hlm. 14.' },
-      { id: 'k9',  group: 'bab1-3', bab: 'Dars 3', question: 'اِقْرَأْ:', targetPhrase: 'الْقَمِيصُ نَظِيفٌ', meaning: 'Bajunya bersih', emoji: '👕', hint: 'Dikutip dari kitab hlm. 14.' },
-      { id: 'k10', group: 'bab1-3', bab: 'Dars 3', question: 'اِقْرَأْ:', targetPhrase: 'الْحِمَارُ صَغِيرٌ وَالْحِصَانُ كَبِيرٌ', meaning: 'Keledai itu kecil dan kuda itu besar', emoji: '🐴', hint: 'Dikutip dari kitab hlm. 14. Dua kalimat dihubungkan huruf waw.' },
-      { id: 'k11', group: 'bab4-8', bab: 'Dars 4', question: 'أَيْنَ مُحَمَّدٌ؟', targetPhrase: 'هُوَ فِي الْغُرْفَةِ', meaning: 'Dia ada di kamar', emoji: '🏠', hint: 'Dikutip dari kitab hlm. 21. فِي menunjukkan tempat di dalam.' },
-      { id: 'k12', group: 'bab4-8', bab: 'Dars 4', question: 'أَيْنَ الْكِتَابُ؟', targetPhrase: 'هُوَ عَلَى الْمَكْتَبِ', meaning: 'Buku itu ada di atas meja', emoji: '📖', hint: 'Dikutip dari kitab hlm. 21. عَلَى berarti di atas.' },
-      { id: 'k13', group: 'bab4-8', bab: 'Dars 4', question: 'أَيْنَ السَّاعَةُ؟', targetPhrase: 'هِيَ عَلَى السَّرِيرِ', meaning: 'Jam itu ada di atas ranjang', emoji: '⏰', hint: 'Dikutip dari kitab hlm. 21. السَّاعَةُ muannats, jadi dhamirnya هِيَ.' },
-      { id: 'k14', group: 'bab4-8', bab: 'Dars 6', question: 'سَيَّارَةُ مَنْ هَذِهِ؟', targetPhrase: 'هَذِهِ سَيَّارَةُ الْمُدِيرِ', meaning: 'Ini mobil direktur', emoji: '🚗', hint: 'Dikutip dari kitab hlm. 33. Idhafah: سَيَّارَةُ + الْمُدِيرِ.' },
-      { id: 'k15', group: 'bab4-8', bab: 'Dars 6', question: 'بَقَرَةُ مَنْ هَذِهِ؟', targetPhrase: 'هَذِهِ بَقَرَةُ الْفَلَّاحِ', meaning: 'Ini sapi milik petani', emoji: '🐄', hint: 'Dikutip dari kitab hlm. 34. هَذِهِ untuk muannats dekat.' },
-      { id: 'k16', group: 'bab4-8', bab: 'Dars 6', question: 'مَا هَذَا وَمَا هَذَا؟', targetPhrase: 'هَذَا أَنْفٌ وَهَذَا فَمٌ', meaning: 'Ini hidung dan ini mulut', emoji: '👃', hint: 'Dikutip dari kitab hlm. 34.' },
-      { id: 'k17', group: 'bab4-8', bab: 'Dars 6', question: 'مَا هَذِهِ وَمَا هَذِهِ؟', targetPhrase: 'هَذِهِ أُذُنٌ وَهَذِهِ عَيْنٌ', meaning: 'Ini telinga dan ini mata', emoji: '👂', hint: 'Dikutip dari kitab hlm. 35. أُذُنٌ dan عَيْنٌ muannats, maka هَذِهِ.' }
-    ];
-
-    
-const SENTENCE_ITEMS = [
-      {
-        id: 's1',
-        group: 'bab1-3',
-        bab: 'Dars 3',
-        before: 'الْقَلَمُ ',
-        after: '.',
-        options: ['مَكْسُورٌ', 'مَفْتُوحَةٌ', 'جَدِيدَةٌ'],
-        answer: 'مَكْسُورٌ',
-        translation: 'Pena itu patah.',
-        hint: 'الْقَلَمُ mudzakkar, ucapkan مَكْسُورٌ atau kalimat lengkap: الْقَلَمُ مَكْسُورٌ.'
-      },
-      {
-        id: 's2',
-        group: 'bab1-3',
-        bab: 'Dars 3',
-        before: 'الْوَلَدُ جَالِسٌ وَالْمُدَرِّسُ ',
-        after: '.',
-        options: ['وَاقِفٌ', 'صَغِيرَةٌ', 'نَظِيفَةٌ'],
-        answer: 'وَاقِفٌ',
-        translation: 'Anak laki-laki itu duduk dan guru itu berdiri.',
-        hint: 'Lawan dari جَالِسٌ (duduk) adalah وَاقِفٌ (berdiri).'
-      },
-      {
-        id: 's3',
-        group: 'bab1-3',
-        bab: 'Dars 3',
-        before: 'السُّكَّرُ ',
-        after: '.',
-        options: ['حُلْوٌ', 'مَرِيضٌ', 'مَكْسُورٌ'],
-        answer: 'حُلْوٌ',
-        translation: 'Gula itu manis.',
-        hint: 'Latihan Dars 3: السُّكَّرُ حُلْوٌ (As-sukkaru hulwun).'
-      },
-      {
-        id: 's4',
-        group: 'bab4-8',
-        bab: 'Dars 4',
-        before: 'أَيْنَ مُحَمَّدٌ؟ هُوَ ',
-        after: ' الْغُرْفَةِ.',
-        options: ['فِي', 'مِنْ', 'إِلَى'],
-        answer: 'فِي',
-        translation: 'Di mana Muhammad? Dia di dalam kamar.',
-        hint: 'Huruf jar untuk "di dalam" adalah فِي.'
-      },
-      {
-        id: 's5',
-        group: 'bab4-8',
-        bab: 'Dars 5',
-        before: 'هَذَا كِتَابُ ',
-        after: '.',
-        options: ['مُحَمَّدٍ', 'مُحَمَّدٌ', 'الْغُرْفَةُ'],
-        answer: 'مُحَمَّدٍ',
-        translation: 'Ini bukunya Muhammad.',
-        hint: 'Susunan Idhafah: mudhaf ilaih berharakat kasrah (مُحَمَّدٍ).'
-      },
-      {
-        id: 's6',
-        group: 'bab4-8',
-        bab: 'Dars 6',
-        before: '',
-        after: ' سَيَّارَةُ الْمُدِيرِ.',
-        options: ['هَذِهِ', 'هَذَا', 'ذَلِكَ'],
-        answer: 'هَذِهِ',
-        translation: 'Ini mobilnya kepala sekolah.',
-        hint: 'سَيَّارَةُ adalah muannats, maka pakai هَذِهِ.'
-      },
-      {
-        id: 's7',
-        group: 'bab9-15',
-        bab: 'Dars 9',
-        before: 'الْعَرَبِيَّةُ لُغَةٌ ',
-        after: '.',
-        options: ['سَهْلَةٌ', 'سَهْلٌ', 'كَبِيرٌ'],
-        answer: 'سَهْلَةٌ',
-        translation: 'Bahasa Arab adalah bahasa yang mudah.',
-        hint: 'لُغَةٌ muannats, maka na\'at-nya juga muannats: سَهْلَةٌ.'
-      },
-      {
-        id: 's8',
-        group: 'bab9-15',
-        bab: 'Dars 11',
-        before: 'هَذَا بَيْتِي، وَبَيْتِي ',
-        after: ' الْمَسْجِدِ.',
-        options: ['أَمَامَ', 'حُلْوٌ', 'مَكْسُورٌ'],
-        answer: 'أَمَامَ',
-        translation: 'Ini rumahku, dan rumahku di depan masjid.',
-        hint: 'Zharaf makan dari Dars 11 yang berarti "di depan".'
-      },
-      {
-        id: 's9',
-        group: 'bab16-22',
-        bab: 'Dars 19',
-        before: 'فِي الْفَصْلِ ',
-        after: ' طُلَّابٍ.',
-        options: ['ثَلَاثَةُ', 'ثَلَاثُ', 'وَاحِدَةٌ'],
-        answer: 'ثَلَاثَةُ',
-        translation: 'Di dalam kelas ada tiga siswa.',
-        hint: 'Bilangan 3–10 sebelum jamak mudzakkar (طُلَّابٍ) memakai ta marbuthah: ثَلَاثَةُ.'
-      },
-      {
-        id: 's10',
-        group: 'bab16-22',
-        bab: 'Dars 22',
-        before: 'عِنْدِي قَلَمٌ ',
-        after: ' وَكِتَابٌ أَزْرَقُ.',
-        options: ['أَحْمَرُ', 'حَمْرَاءُ', 'مَفْتُوحَةٌ'],
-        answer: 'أَحْمَرُ',
-        translation: 'Aku punya pena merah dan buku biru.',
-        hint: 'قَلَمٌ mudzakkar, maka sifat warna merahnya adalah أَحْمَرُ.'
-      }
-    ];
-
-    
-const READING_PASSAGES = [
-      {
-        id: 'r1',
-        group: 'bab9-15',
-        bab: 'Dars 11',
-        title: 'بَيْتِي',
-        subtitle: 'Teks Qira\'ah Otentik Dars 11 — Rumahku',
-        lines: [
-          { ar: 'هَذَا بَيْتِي.', id: 'Ini rumahku.' },
-          { ar: 'بَيْتِي أَمَامَ الْمَسْجِدِ.', id: 'Rumahku berada di depan masjid.' },
-          { ar: 'بَيْتِي جَمِيلٌ، فِيهِ حَدِيقَةٌ صَغِيرَةٌ.', id: 'Rumahku indah, di dalamnya ada kebun kecil.' },
-          { ar: 'هَذِهِ غُرْفَتِي، فِيهَا نَافِذَةٌ كَبِيرَةٌ وَمِرْوَحَةٌ جَمِيلَةٌ.', id: 'Ini kamarku, di dalamnya ada jendela besar dan kipas angin yang bagus.' }
-        ]
-      },
-      {
-        id: 'r2',
-        group: 'bab16-22',
-        bab: 'Dars 21',
-        title: 'مَدْرَسَتِي',
-        subtitle: 'Teks Qira\'ah Otentik Dars 21 — Sekolahku',
-        lines: [
-          { ar: 'هَذِهِ مَدْرَسَتِي.', id: 'Ini sekolahku.' },
-          { ar: 'هِيَ قَرِيبَةٌ مِنَ الْمَسْجِدِ.', id: 'Sekolah ini dekat dari masjid.' },
-          { ar: 'هِيَ مَدْرَسَةٌ كَبِيرَةٌ لَهَا ثَلَاثَةُ أَبْوَابٍ.', id: 'Ia adalah sekolah besar yang memiliki tiga pintu.' },
-          { ar: 'فِي الْمَدْرَسَةِ فُصُولٌ كَثِيرَةٌ، هَذَا فَصْلُنَا وَهُوَ فَصْلٌ وَاسِعٌ.', id: 'Di sekolah ada banyak kelas; ini kelas kami dan kelas ini luas.' }
-        ]
-      },
-      {
-        id: 'r3',
-        group: 'bab16-22',
-        bab: 'Dars 22',
-        title: 'الْأَلْوَانُ وَالْأَقْلَامُ',
-        subtitle: 'Teks Qira\'ah Dars 22 — Warna-Warna & Alat Tulis',
-        lines: [
-          { ar: 'عِنْدِي أَقْلَامٌ كَثِيرَةٌ.', id: 'Aku mempunyai banyak pena.' },
-          { ar: 'هَذَا قَلَمٌ أَحْمَرُ، وَهَذَا قَلَمٌ أَزْرَقُ.', id: 'Ini pena merah, dan ini pena biru.' },
-          { ar: 'وَذَلِكَ قَلَمٌ أَخْضَرُ، وَذَلِكَ قَلَمٌ أَسْوَدُ.', id: 'Dan itu pena hijau, dan itu pena hitam.' },
-          { ar: 'أَنَا أُحِبُّ اللُّغَةَ الْعَرَبِيَّةَ كَثِيرًا.', id: 'Aku sangat menyukai bahasa Arab.' }
-        ]
-      },
-      {
-        id: 'r4',
-        group: 'bab1-3',
-        bab: 'Dars 1–3',
-        title: 'فِي الْفَصْلِ',
-        subtitle: 'Bacaan Dasar Dars 1–3 — Isyarah & Keadaan',
-        lines: [
-          { ar: 'هَذَا مَكْتَبٌ وَهَذَا كُرْسِيٌّ.', id: 'Ini meja tulis dan ini kursi.' },
-          { ar: 'الْكِتَابُ جَدِيدٌ وَالْقَلَمُ قَدِيمٌ.', id: 'Buku itu baru dan pena itu lama.' },
-          { ar: 'الْبَابُ مَفْتُوحٌ وَالْوَلَدُ جَالِسٌ.', id: 'Pintu itu terbuka dan anak laki-laki itu duduk.' }
-        ]
-      },
-      {
-        id: 'r5',
-        group: 'bab4-8',
-        bab: 'Dars 4–8',
-        title: 'حَقِيبَةُ الطَّالِبِ',
-        subtitle: 'Bacaan Dars 4–8 — Huruf Jar & Idhafah',
-        lines: [
-          { ar: 'أَيْنَ الْكِتَابُ؟ هُوَ عَلَى الْمَكْتَبِ.', id: 'Di mana buku itu? Ia di atas meja.' },
-          { ar: 'وَأَيْنَ السَّاعَةُ؟ هِيَ عَلَى السَّرِيرِ.', id: 'Dan di mana jam itu? Ia di atas ranjang.' },
-          { ar: 'هَذِهِ حَقِيبَةُ الْمُدَرِّسِ، هِيَ تَحْتَ الْمَكْتَبِ.', id: 'Ini tas guru, ia berada di bawah meja.' }
-        ]
-      }
-    ];
-
-    
-/* -----------------------------------------------------------------------------
-   BANK KOSAKATA UNTUK GAME GAMBAR (Tebak Gambar & Baca Gambar Lewat)
-   Semua kata berasal dari kitab. Gambar memakai emoji agar ringan & offline.
-   ----------------------------------------------------------------------------- */
-const WORD_BANK = [
-  // Dars 1–3 (bab1-3)
-  { id: 'w01', group: 'bab1-3', ar: 'حَجَرٌ',      meaning: 'batu',          emoji: '🪨' },
-  { id: 'w02', group: 'bab1-3', ar: 'لَبَنٌ',      meaning: 'susu',          emoji: '🥛' },
-  { id: 'w03', group: 'bab1-3', ar: 'سُكَّرٌ',     meaning: 'gula',          emoji: '🍬' },
-  { id: 'w04', group: 'bab1-3', ar: 'كَلْبٌ',      meaning: 'anjing',        emoji: '🐕' },
-  { id: 'w05', group: 'bab1-3', ar: 'قِطٌّ',       meaning: 'kucing',        emoji: '🐈' },
-  { id: 'w06', group: 'bab1-3', ar: 'مُدَرِّسٌ',   meaning: 'guru',          emoji: '👨‍🏫' },
-  { id: 'w07', group: 'bab1-3', ar: 'بَيْتٌ',      meaning: 'rumah',         emoji: '🏠' },
-  { id: 'w08', group: 'bab1-3', ar: 'كِتَابٌ',     meaning: 'buku',          emoji: '📖' },
-  { id: 'w09', group: 'bab1-3', ar: 'قَلَمٌ',      meaning: 'pena',          emoji: '🖊️' },
-  { id: 'w10', group: 'bab1-3', ar: 'جَمَلٌ',      meaning: 'unta',          emoji: '🐪' },
-  { id: 'w11', group: 'bab1-3', ar: 'بَابٌ',       meaning: 'pintu',         emoji: '🚪' },
-  { id: 'w12', group: 'bab1-3', ar: 'قَمَرٌ',      meaning: 'bulan',         emoji: '🌙' },
-  { id: 'w13', group: 'bab1-3', ar: 'كُرْسِيٌّ',   meaning: 'kursi',         emoji: '🪑' },
-  { id: 'w14', group: 'bab1-3', ar: 'حِمَارٌ',     meaning: 'keledai',       emoji: '🫏' },
-  { id: 'w15', group: 'bab1-3', ar: 'حِصَانٌ',     meaning: 'kuda',          emoji: '🐴' },
-  { id: 'w16', group: 'bab1-3', ar: 'مَاءٌ',       meaning: 'air',           emoji: '💧' },
-  { id: 'w17', group: 'bab1-3', ar: 'قَمِيصٌ',     meaning: 'baju',          emoji: '👕' },
-  // Dars 4–8 (bab4-8)
-  { id: 'w18', group: 'bab4-8', ar: 'مَسْجِدٌ',    meaning: 'masjid',        emoji: '🕌' },
-  { id: 'w19', group: 'bab4-8', ar: 'سَرِيرٌ',     meaning: 'ranjang',       emoji: '🛏️' },
-  { id: 'w20', group: 'bab4-8', ar: 'مَدْرَسَةٌ',  meaning: 'sekolah',       emoji: '🏫' },
-  { id: 'w21', group: 'bab4-8', ar: 'عَيْنٌ',      meaning: 'mata',          emoji: '👁️' },
-  { id: 'w22', group: 'bab4-8', ar: 'أُذُنٌ',      meaning: 'telinga',       emoji: '👂' },
-  { id: 'w23', group: 'bab4-8', ar: 'يَدٌ',        meaning: 'tangan',        emoji: '✋' },
-  { id: 'w24', group: 'bab4-8', ar: 'رِجْلٌ',      meaning: 'kaki',          emoji: '🦶' },
-  { id: 'w25', group: 'bab4-8', ar: 'أَنْفٌ',      meaning: 'hidung',        emoji: '👃' },
-  { id: 'w26', group: 'bab4-8', ar: 'فَمٌ',        meaning: 'mulut',         emoji: '👄' },
-  { id: 'w27', group: 'bab4-8', ar: 'بَقَرَةٌ',    meaning: 'sapi',          emoji: '🐄' },
-  { id: 'w28', group: 'bab4-8', ar: 'سَيَّارَةٌ',  meaning: 'mobil',         emoji: '🚗' },
-  { id: 'w29', group: 'bab4-8', ar: 'سَاعَةٌ',     meaning: 'jam',           emoji: '⏰' }
+  {
+    id: 'all',
+    label: 'Semua Dars',
+    shortLabel: 'Semua (1–34)',
+    desc: 'Semua pelajaran Jilid 1 (Dars 1–34): isim isyarah, warna, fi\'il mudhari\', percakapan harian, dan kalimat perintah.'
+  },
+  {
+    id: 'd1-6',
+    label: 'Dars 1–6',
+    shortLabel: 'Dars 1–6',
+    desc: 'Dars 1–6: هَذَا، مَا، هَلْ، نَعَمْ، لَا، أَيْنَ، عَلَى، تَحْتَ — kitab, buku tulis, pena, bangku; ditutup percakapan Dars 6.'
+  },
+  {
+    id: 'd7-9',
+    label: 'Dars 7–9',
+    shortLabel: 'Dars 7–9',
+    desc: 'Dars 7–9: هَذِهِ (untuk muannats), فِي، الدُّولَابُ — penggaris, penghapus, tas, tempat tinta; percakapan Dars 9.'
+  },
+  {
+    id: 'd10-14',
+    label: 'Dars 10–14',
+    shortLabel: 'Dars 10–14',
+    desc: 'Dars 10–14: warna (أَحْمَرُ/حَمْرَاءُ dst.) dan penggunaan أَلْ (الْجَرَسُ الْأَحْمَرُ).'
+  },
+  {
+    id: 'd15-20',
+    label: 'Dars 15–20',
+    shortLabel: 'Dars 15–20',
+    desc: 'Dars 15–20: أَنَا/أَنْتَ/هُوَ + fi\'il (أَكْتُبُ، أَقْرَأُ، أَرْسُمُ), مَاذَا، مَنْ، بِمَاذَا، بَلْ، أَمَامَ/وَرَاءَ; percakapan Dars 20.'
+  },
+  {
+    id: 'd21-26',
+    label: 'Dars 21–26',
+    shortLabel: 'Dars 21–26',
+    desc: 'Dars 21–26: عِنْدِي/عِنْدَكَ/عِنْدَهُ، جَانِبَ، يَجْلِسُ/يَقُومُ، مِنْ/إِلَى، يَذْهَبُ/يَرْجِعُ/يَدْخُلُ/يَخْرُجُ; percakapan Dars 22, 24, 26.'
+  },
+  {
+    id: 'd27-34',
+    label: 'Dars 27–34',
+    shortLabel: 'Dars 27–34',
+    desc: 'Dars 27–34: يَأْخُذُ/يَضَعُ/يَمْسَحُ، يُعَلِّمُ/يَتَعَلَّمُ، يَفْتَحُ/يُغْلِقُ/يَكْنُسُ، kalimat perintah, dan نَحْنُ; percakapan Dars 28 & 30.'
+  }
 ];
 
+/* Fallback gambar bila butir tidak memakai emoji. */
+const SVG_ART = {
+  book: '<span class="emoji">📘</span>'
+};
+
+/* Pembuat butir Mufradat */
+function mkVocab(id, group, dars, question, targetPhrase, meaning, emoji) {
+  return { id, group, bab: 'Dars ' + dars, question, targetPhrase, meaning, emoji, hint: 'Ucapkan dengan jelas: ' + targetPhrase };
+}
+
+/* -----------------------------------------------------------------------------
+   MODE 1 — MUFRADAT (ucapkan frasa; semua frasa terambil dari teks kitab)
+   ----------------------------------------------------------------------------- */
+const VOCAB_ITEMS = [
+  // --- Dars 1–6 ---
+  mkVocab('v01', 'd1-6', 1, 'مَا هَذَا ؟', 'هَذَا كِتَابٌ', 'Ini kitab', '📖'),
+  mkVocab('v02', 'd1-6', 1, 'مَا هَذَا ؟', 'هَذَا دَفْتَرٌ', 'Ini buku tulis', '📓'),
+  mkVocab('v03', 'd1-6', 1, 'مَا هَذَا ؟', 'هَذَا قَلَمٌ', 'Ini pena', '🖊️'),
+  mkVocab('v04', 'd1-6', 2, 'هَلْ هَذَا كِتَابٌ ؟', 'نَعَمْ ، هَذَا كِتَابٌ', 'Ya, ini kitab', '✅'),
+  mkVocab('v05', 'd1-6', 3, 'هَلْ هَذَا دَفْتَرٌ ؟', 'لَا ، هَذَا كِتَابٌ', 'Bukan, ini kitab', '❌'),
+  mkVocab('v06', 'd1-6', 4, 'أَيْنَ الْكِتَابُ ؟', 'الْكِتَابُ عَلَى الْمَكْتَبِ', 'Kitab di atas bangku', '📚'),
+  mkVocab('v07', 'd1-6', 5, 'أَيْنَ الْمَكْتَبُ ؟', 'الْمَكْتَبُ تَحْتَ الْكِتَابِ', 'Bangku di bawah kitab', '⬇️'),
+
+  // --- Dars 7–9 ---
+  mkVocab('v08', 'd7-9', 7, 'مَا هَذِهِ ؟', 'هَذِهِ مِسْطَرَةٌ', 'Ini penggaris', '📏'),
+  mkVocab('v09', 'd7-9', 7, 'مَا هَذِهِ ؟', 'هَذِهِ مِمْسَحَةٌ', 'Ini karet penghapus', '🧽'),
+  mkVocab('v10', 'd7-9', 7, 'مَا هَذِهِ ؟', 'هَذِهِ مِحْفَظَةٌ', 'Ini tas', '🎒'),
+  mkVocab('v11', 'd7-9', 7, 'مَا هَذِهِ ؟', 'هَذِهِ مِحْبَرَةٌ', 'Ini tempat tinta', '🫙'),
+  mkVocab('v12', 'd7-9', 8, 'أَيْنَ الْمِسْطَرَةُ ؟', 'الْمِسْطَرَةُ فِي الدُّولَابِ', 'Penggaris di dalam almari', '🗄️'),
+  mkVocab('v13', 'd7-9', 9, 'مُحَادَثَةٌ', 'نَعَمْ ، هَذِهِ مِسْطَرَةٌ', 'Ya, ini penggaris', '📏'),
+
+  // --- Dars 10–14 ---
+  mkVocab('v14', 'd10-14', 10, 'مَا هَذَا ؟', 'كِتَابٌ أَحْمَرُ', 'Kitab merah', '📕'),
+  mkVocab('v15', 'd10-14', 10, 'مَا هَذِهِ ؟', 'مِسْطَرَةٌ بَيْضَاءُ', 'Penggaris putih', '⚪'),
+  mkVocab('v16', 'd10-14', 11, 'مَا هَذَا ؟', 'قَلَمٌ أَخْضَرُ', 'Pena hijau', '🟢'),
+  mkVocab('v17', 'd10-14', 11, 'مَا هَذِهِ ؟', 'مِقْلَمَةٌ صَفْرَاءُ', 'Kotak pena kuning', '🟡'),
+  mkVocab('v18', 'd10-14', 12, 'مَا هَذَا ؟', 'مِرْسَمٌ أَزْرَقُ', 'Pensil biru', '🔵'),
+  mkVocab('v19', 'd10-14', 12, 'مَا هَذِهِ ؟', 'مِحْفَظَةٌ سَوْدَاءُ', 'Tas hitam', '⚫'),
+  mkVocab('v20', 'd10-14', 13, 'مَا هَذَا ؟', 'كُرْسِيٌّ بُنِّيٌّ', 'Kursi cokelat', '🟤'),
+  mkVocab('v21', 'd10-14', 14, 'مَا هَذَا ؟', 'هَذَا جَرَسٌ أَحْمَرُ', 'Ini bel merah', '🔔'),
+  mkVocab('v22', 'd10-14', 14, 'مَا هَذِهِ ؟', 'هَذِهِ مِمْسَحَةٌ بَيْضَاءُ', 'Ini karet penghapus putih', '🧽'),
+  mkVocab('v23', 'd10-14', 14, 'مَا هَذَا ؟', 'هَذَا قَلَمٌ أَزْرَقُ', 'Ini pena biru', '🖊️'),
+
+  // --- Dars 15–20 ---
+  mkVocab('v24', 'd15-20', 15, 'مَاذَا تَعْمَلُ ؟', 'أَنَا أَكْتُبُ', 'Aku menulis', '✍️'),
+  mkVocab('v25', 'd15-20', 15, 'مَاذَا تَعْمَلُ ؟', 'أَنَا أَقْرَأُ', 'Aku membaca', '📖'),
+  mkVocab('v26', 'd15-20', 15, 'مَاذَا تَعْمَلُ ؟', 'أَنَا أَرْسُمُ', 'Aku menggambar', '🎨'),
+  mkVocab('v27', 'd15-20', 16, 'مَاذَا أَنْتَ تَكْتُبُ ؟', 'أَنَا أَكْتُبُ الدَّرْسَ', 'Aku menulis pelajaran', '📝'),
+  mkVocab('v28', 'd15-20', 16, 'مَاذَا أَنْتَ تَقْرَأُ ؟', 'أَنَا أَقْرَأُ الْكِتَابَ', 'Aku membaca kitab', '📖'),
+  mkVocab('v29', 'd15-20', 17, 'أَيْنَ تَكْتُبُ الدَّرْسَ ؟', 'أَنَا أَكْتُبُ الدَّرْسَ أَمَامَ الْأُسْتَاذِ', 'Aku menulis pelajaran di muka guru', '👨‍🏫'),
+  mkVocab('v30', 'd15-20', 18, 'مَنْ أَنْتَ ؟', 'أَنَا تِلْمِيذٌ', 'Aku murid', '🧒'),
+  mkVocab('v31', 'd15-20', 19, 'بِمَاذَا تَكْتُبُ الدَّرْسَ ؟', 'أَكْتُبُ الدَّرْسَ فِي الدَّفْتَرِ بِالْمِرْسَمِ', 'Aku menulis pelajaran di buku tulis dengan pensil', '✏️'),
+  mkVocab('v32', 'd15-20', 20, 'مُحَادَثَةٌ', 'السَّلَامُ عَلَيْكُمْ', 'Salam sejahtera atas kalian', '🤝'),
+  mkVocab('v33', 'd15-20', 20, 'مُحَادَثَةٌ', 'وَعَلَيْكُمُ السَّلَامُ وَرَحْمَةُ اللهِ', 'Dan atas kalian salam serta rahmat Allah', '🤲'),
+  mkVocab('v34', 'd15-20', 20, 'أَيْنَ تَقْرَأُ الْقُرْآنَ ؟', 'أَقْرَأُ الْقُرْآنَ فِي الْمَدْرَسَةِ', 'Aku membaca Al Qur\'an di sekolah', '🏫'),
+  mkVocab('v35', 'd15-20', 20, 'أَيْنَ الْمَدْرَسَةُ ؟', 'الْمَدْرَسَةُ أَمَامَ الْمَسْجِدِ', 'Sekolah di muka masjid', '🕌'),
+
+  // --- Dars 21–26 ---
+  mkVocab('v36', 'd21-26', 21, 'مَاذَا عِنْدَكَ ؟', 'عِنْدِي لَوْحٌ', 'Aku punya batu tulis', '🪨'),
+  mkVocab('v37', 'd21-26', 21, 'مَاذَا عِنْدَكَ ؟', 'عِنْدِي مِقْلَمَةٌ', 'Aku punya kotak pena', '🧰'),
+  mkVocab('v38', 'd21-26', 21, 'هَلْ عِنْدَكَ دَفْتَرٌ ؟', 'لَا ، مَا عِنْدِي دَفْتَرٌ', 'Tidak, aku tak punya buku tulis', '🚫'),
+  mkVocab('v39', 'd21-26', 22, 'مُحَادَثَةٌ', 'أَهْلًا وَسَهْلًا', 'Selamat datang', '👋'),
+  mkVocab('v40', 'd21-26', 22, 'مُحَادَثَةٌ', 'أَهْلًا بِكُمْ', 'Selamat jumpa', '😊'),
+  mkVocab('v41', 'd21-26', 23, 'أَيْنَ تَجْلِسُ ؟', 'أَجْلِسُ عَلَى الْمَقْعَدِ', 'Aku duduk di atas tempat duduk', '🪑'),
+  mkVocab('v42', 'd21-26', 23, 'أَيْنَ تَقُومُ ؟', 'أَقُومُ جَانِبَ الْمِنْضَدَةِ', 'Aku berdiri di samping meja', '🧍'),
+  mkVocab('v43', 'd21-26', 24, 'كَيْفَ حَالُكَ ؟', 'الْحَمْدُ لِلَّهِ بِخَيْرٍ', 'Alhamdulillah, baik', '😄'),
+  mkVocab('v44', 'd21-26', 25, 'إِلَى أَيْنَ تَذْهَبُ ؟', 'أَذْهَبُ إِلَى الْمَدْرَسَةِ', 'Aku pergi ke sekolah', '🏫'),
+  mkVocab('v45', 'd21-26', 25, 'مِنْ أَيْنَ تَذْهَبُ ؟', 'أَذْهَبُ مِنَ الْبَيْتِ', 'Aku pergi dari rumah', '🏠'),
+  mkVocab('v46', 'd21-26', 25, 'هَلْ تَدْخُلُ الْقِسْمَ ؟', 'نَعَمْ ، أَدْخُلُ الْقِسْمَ فِي الْمَدْرَسَةِ', 'Ya, aku masuk kelas di sekolah', '🚪'),
+  mkVocab('v47', 'd21-26', 25, 'مِنْ أَيْنَ تَخْرُجُ ؟', 'أَخْرُجُ مِنَ الْقِسْمِ', 'Aku keluar dari kelas', '🚶'),
+  mkVocab('v48', 'd21-26', 25, 'إِلَى أَيْنَ تَرْجِعُ ؟', 'أَرْجِعُ إِلَى الْبَيْتِ', 'Aku pulang ke rumah', '🏠'),
+  mkVocab('v49', 'd21-26', 26, 'هَلْ تَعْرِفُ ؟', 'نَعَمْ ، أَعْرِفُ', 'Ya, aku tahu', '💡'),
+
+  // --- Dars 27–34 ---
+  mkVocab('v50', 'd27-34', 27, 'مَنْ يَأْخُذُ الْجَرَسَ ؟', 'الْأُسْتَاذُ يَأْخُذُ الْجَرَسَ', 'Guru mengambil bel', '🔔'),
+  mkVocab('v51', 'd27-34', 27, 'بِمَاذَا تَمْسَحُ الْكِتَابَةَ ؟', 'أَمْسَحُ الْكِتَابَةَ فِي السَّبُّورَةِ بِالطَّلَّاسَةِ', 'Aku menghapus tulisan di papan tulis dengan penghapus', '🧽'),
+  mkVocab('v52', 'd27-34', 28, 'مُحَادَثَةٌ', 'صَبَاحُ الْخَيْرِ', 'Selamat pagi', '🌅'),
+  mkVocab('v53', 'd27-34', 28, 'مُحَادَثَةٌ', 'صَبَاحُ السُّرُورِ', 'Selamat pagi (jawaban)', '☀️'),
+  mkVocab('v54', 'd27-34', 28, 'مُحَادَثَةٌ', 'مَعَ السَّلَامَةِ', 'Selamat berpisah', '👋'),
+  mkVocab('v55', 'd27-34', 28, 'مُحَادَثَةٌ', 'إِلَى اللِّقَاءِ', 'Sampai jumpa', '🤗'),
+  mkVocab('v56', 'd27-34', 29, 'مَاذَا تَتَعَلَّمُ ؟', 'هَذَا الصَّبَاحَ أَتَعَلَّمُ الْقِرَاءَةَ', 'Pagi ini aku belajar membaca', '📖'),
+  mkVocab('v57', 'd27-34', 30, 'مَاذَا تَتَعَلَّمُ فِي الْمَدْرَسَةِ ؟', 'أَتَعَلَّمُ الْكِتَابَةَ وَالْقِرَاءَةَ وَالْقُرْآنَ وَالْحِسَابَ', 'Aku belajar menulis, membaca, Al Qur\'an dan berhitung', '📚'),
+  mkVocab('v58', 'd27-34', 31, 'مَاذَا يَعْمَلُ الْخَادِمُ ؟', 'الْخَادِمُ يَفْتَحُ وَيُغْلِقُ بَابَ الْمَدْرَسَةِ', 'Pelayan membuka dan menutup pintu sekolah', '🚪'),
+  mkVocab('v59', 'd27-34', 31, 'مَنْ يَكْنُسُ ؟', 'الْخَادِمُ يَكْنُسُ سَاحَةَ الْمَدْرَسَةِ', 'Pelayan menyapu halaman sekolah', '🧹'),
+  mkVocab('v60', 'd27-34', 32, 'اِجْلِسْ !', 'اِجْلِسْ يَا نُعْمَانُ', 'Duduklah, hai Nu\'man!', '🪑'),
+  mkVocab('v61', 'd27-34', 32, 'قُمْ !', 'قُمْ يَا أَنِيسُ', 'Berdirilah, hai Anis!', '🧍'),
+  mkVocab('v62', 'd27-34', 33, 'اِفْتَحْ !', 'اِفْتَحِ الْبَابَ يَا فَائِزُ', 'Bukalah pintu, hai Faiz!', '🚪'),
+  mkVocab('v63', 'd27-34', 34, 'مَاذَا نَعْمَلُ ؟', 'نَحْنُ نَمْشِي', 'Kita berjalan', '🚶'),
+  mkVocab('v64', 'd27-34', 34, 'مَاذَا نَعْمَلُ ؟', 'نَحْنُ نَجْرِي', 'Kita berlari', '🏃'),
+  mkVocab('v65', 'd27-34', 34, 'أَيْنَ نَمْشِي ؟', 'نَحْنُ نَمْشِي فِي الشَّارِعِ', 'Kita berjalan di jalan raya', '🛣️'),
+  mkVocab('v66', 'd27-34', 34, 'أَيْنَ نَجْرِي ؟', 'نَحْنُ نَجْرِي فِي الْمَيْدَانِ', 'Kita berlari di lapangan', '🏟️')
+];
+
+/* -----------------------------------------------------------------------------
+   MODE 2 — LENGKAPI KALIMAT
+   mkSentence(id, group, dars, sebelum, jawaban, sesudah, [pengecoh...], arti, petunjuk)
+   ----------------------------------------------------------------------------- */
+function mkSentence(id, group, dars, before, answer, after, distractors, translation, hint) {
+  const options = [answer, ...distractors];
+  for (let i = options.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [options[i], options[j]] = [options[j], options[i]];
+  }
+  return { id, group, bab: 'Dars ' + dars, before: before + ' ', after: ' ' + after, options, answer, translation, hint };
+}
+
+const SENTENCE_ITEMS = [
+  // --- Dars 1–6 ---
+  mkSentence('s01', 'd1-6', 4, 'الْكِتَابُ', 'عَلَى', 'الْمَكْتَبِ .', ['تَحْتَ', 'فِي'], 'Kitab itu di atas bangku.', 'عَلَى berarti “di atas”. Contoh di kitab: الْكِتَابُ عَلَى الْمَكْتَبِ.'),
+  mkSentence('s02', 'd1-6', 5, 'الْمَكْتَبُ', 'تَحْتَ', 'الْكِتَابِ وَالدَّفْتَرِ وَالْقَلَمِ .', ['عَلَى', 'أَمَامَ'], 'Bangku di bawah kitab, buku tulis, dan pena.', 'تَحْتَ berarti “di bawah”.'),
+  mkSentence('s03', 'd1-6', 6, 'هَلْ هَذَا دَفْتَرٌ ؟ لَا ، هَذَا', 'كِتَابٌ', '.', ['دَفْتَرٌ', 'قَلَمٌ'], 'Apakah ini buku tulis? Bukan, ini kitab.', 'Jawaban “لَا” berarti bukan buku tulis, jadi pilih kata lain: كِتَابٌ.'),
+  mkSentence('s04', 'd1-6', 6, 'الْكِتَابُ وَالدَّفْتَرُ وَالْقَلَمُ', 'عَلَى', 'الْمَكْتَبِ .', ['تَحْتَ', 'فِي'], 'Kitab, buku tulis, dan pena di atas bangku.', 'Benda-benda itu berada “di atas” bangku: عَلَى.'),
+
+  // --- Dars 7–9 ---
+  mkSentence('s05', 'd7-9', 7, 'هَذِهِ', 'مِسْطَرَةٌ', '.', ['كِتَابٌ', 'قَلَمٌ'], 'Ini penggaris.', 'هَذِهِ untuk muannats (berakhiran ة), jadi pilih مِسْطَرَةٌ.'),
+  mkSentence('s06', 'd7-9', 7, 'هَذَا', 'كِتَابٌ', '.', ['مِحْبَرَةٌ', 'مِمْسَحَةٌ'], 'Ini kitab.', 'هَذَا untuk mudzakkar (tidak berakhiran ة), jadi pilih كِتَابٌ.'),
+  mkSentence('s07', 'd7-9', 8, 'الْمِسْطَرَةُ', 'فِي', 'الدُّولَابِ .', ['عَلَى', 'تَحْتَ'], 'Penggaris di dalam almari.', 'فِي berarti “di dalam”.'),
+  mkSentence('s08', 'd7-9', 8, 'هَذِهِ مِمْسَحَةٌ . الْمِمْسَحَةُ', 'عَلَى', 'الْمَكْتَبِ .', ['فِي', 'تَحْتَ'], 'Ini karet penghapus. Karet penghapus itu di atas bangku.', 'عَلَى berarti “di atas”.'),
+
+  // --- Dars 10–14 ---
+  mkSentence('s09', 'd10-14', 10, 'هَذَا كِتَابٌ', 'أَحْمَرُ', '.', ['حَمْرَاءُ', 'بَيْضَاءُ'], 'Ini kitab merah.', 'كِتَابٌ mudzakkar → أَحْمَرُ. Untuk muannats dipakai حَمْرَاءُ.'),
+  mkSentence('s10', 'd10-14', 10, 'هَذِهِ مِسْطَرَةٌ', 'بَيْضَاءُ', '.', ['أَبْيَضُ', 'أَسْوَدُ'], 'Ini penggaris putih.', 'مِسْطَرَةٌ muannats → بَيْضَاءُ.'),
+  mkSentence('s11', 'd10-14', 11, 'هَذَا قَلَمٌ', 'أَخْضَرُ', '.', ['خَضْرَاءُ', 'صَفْرَاءُ'], 'Ini pena hijau.', 'قَلَمٌ mudzakkar → أَخْضَرُ.'),
+  mkSentence('s12', 'd10-14', 12, 'هَذِهِ مِحْفَظَةٌ', 'سَوْدَاءُ', '.', ['أَسْوَدُ', 'أَزْرَقُ'], 'Ini tas hitam.', 'مِحْفَظَةٌ muannats → سَوْدَاءُ.'),
+  mkSentence('s13', 'd10-14', 14, 'الْجَرَسُ', 'الْأَحْمَرُ', 'فِي الدُّولَابِ .', ['الْحَمْرَاءُ', 'أَحْمَرُ'], 'Bel yang merah itu di dalam almari.', 'Kata benda memakai أَلْ, maka sifatnya juga memakai أَلْ dan sesuai jenisnya: الْجَرَسُ الْأَحْمَرُ.'),
+  mkSentence('s14', 'd10-14', 14, 'الْمِمْسَحَةُ', 'الْحَمْرَاءُ', 'عَلَى الْمَكْتَبِ .', ['الْأَحْمَرُ', 'حَمْرَاءُ'], 'Karet penghapus yang merah itu di atas bangku.', 'الْمِمْسَحَةُ muannats → الْحَمْرَاءُ (dengan أَلْ).'),
+
+  // --- Dars 15–20 ---
+  mkSentence('s15', 'd15-20', 15, 'أَنَا', 'أَكْتُبُ', 'الدَّرْسَ .', ['تَكْتُبُ', 'يَكْتُبُ'], 'Aku menulis pelajaran.', 'Untuk أَنَا, fi\'il diawali أ: أَكْتُبُ.'),
+  mkSentence('s16', 'd15-20', 15, 'أَنْتَ', 'تَقْرَأُ', 'الْكِتَابَ .', ['أَقْرَأُ', 'يَقْرَأُ'], 'Engkau membaca kitab.', 'Untuk أَنْتَ, fi\'il diawali ت: تَقْرَأُ.'),
+  mkSentence('s17', 'd15-20', 18, 'هُوَ', 'يَرْسُمُ', 'الْمِحْفَظَةَ .', ['تَرْسُمُ', 'أَرْسُمُ'], 'Dia menggambar tas.', 'Untuk هُوَ, fi\'il diawali ي: يَرْسُمُ.'),
+  mkSentence('s18', 'd15-20', 17, 'أَنَا أَكْتُبُ الدَّرْسَ', 'أَمَامَ', 'الْأُسْتَاذِ .', ['وَرَاءَ', 'تَحْتَ'], 'Aku menulis pelajaran di muka guru.', 'أَمَامَ berarti “di muka/di depan”, وَرَاءَ berarti “di belakang”.'),
+  mkSentence('s19', 'd15-20', 19, 'أَكْتُبُ الدَّرْسَ فِي الدَّفْتَرِ', 'بِالْمِرْسَمِ', '.', ['بِالسَّبُّورَةِ', 'بِالْجَرَسِ'], 'Aku menulis pelajaran di buku tulis dengan pensil.', 'بِ berarti “dengan”; alat menulis di buku tulis: الْمِرْسَمِ (pensil).'),
+  mkSentence('s20', 'd15-20', 19, 'مَنْ', 'يَقْرَأُ', 'الْقُرْآنَ أَمَامَ الْأُسْتَاذِ ؟', ['أَقْرَأُ', 'تَقْرَأُ'], 'Siapa yang membaca Al Qur\'an di muka guru?', 'Pertanyaan tentang orang ketiga memakai يَقْرَأُ.'),
+
+  // --- Dars 21–26 ---
+  mkSentence('s21', 'd21-26', 21, 'أَنَا', 'عِنْدِي', 'لَوْحٌ .', ['عِنْدَكَ', 'عِنْدَهُ'], 'Aku punya batu tulis.', 'عِنْدِي = aku punya.'),
+  mkSentence('s22', 'd21-26', 21, 'أَنْتَ', 'عِنْدَكَ', 'لَوْحٌ .', ['عِنْدِي', 'عِنْدَهُ'], 'Engkau punya batu tulis.', 'عِنْدَكَ = engkau punya.'),
+  mkSentence('s23', 'd21-26', 21, 'هُوَ', 'عِنْدَهُ', 'لَوْحٌ .', ['عِنْدِي', 'عِنْدَكَ'], 'Dia punya batu tulis.', 'عِنْدَهُ = dia punya.'),
+  mkSentence('s24', 'd21-26', 22, 'أَنَا تِلْمِيذٌ ،', 'مَا عِنْدِي', 'طَبَاشِيرُ .', ['عِنْدِي', 'مَا عِنْدَهُ'], 'Aku murid, aku tak punya kapur tulis.', 'مَا عِنْدِي = aku tak punya.'),
+  mkSentence('s25', 'd21-26', 23, 'أَجْلِسُ', 'عَلَى', 'الْمَقْعَدِ .', ['مِنْ', 'إِلَى'], 'Aku duduk di atas tempat duduk.', 'أَجْلِسُ عَلَى = duduk di atas.'),
+  mkSentence('s26', 'd21-26', 23, 'أَقُومُ', 'جَانِبَ', 'الْمِنْضَدَةِ .', ['تَحْتَ', 'عَلَى'], 'Aku berdiri di samping meja.', 'جَانِبَ berarti “di samping”.'),
+  mkSentence('s27', 'd21-26', 25, 'أَذْهَبُ', 'إِلَى', 'الْمَدْرَسَةِ .', ['مِنَ', 'عَلَى'], 'Aku pergi ke sekolah.', 'إِلَى berarti “ke”, مِنْ berarti “dari”.'),
+  mkSentence('s28', 'd21-26', 25, 'أَخْرُجُ', 'مِنَ', 'الْقِسْمِ .', ['إِلَى', 'عَلَى'], 'Aku keluar dari kelas.', 'مِنْ berarti “dari”.'),
+  mkSentence('s29', 'd21-26', 25, 'أَنَا', 'أَرْجِعُ', 'إِلَى الْبَيْتِ .', ['تَرْجِعُ', 'يَرْجِعُ'], 'Aku pulang ke rumah.', 'Untuk أَنَا, fi\'il diawali أ: أَرْجِعُ.'),
+
+  // --- Dars 27–34 ---
+  mkSentence('s30', 'd27-34', 27, 'الْأُسْتَاذُ', 'يَأْخُذُ', 'الْجَرَسَ .', ['آخُذُ', 'تَأْخُذُ'], 'Guru mengambil bel.', 'Untuk orang ketiga (الْأُسْتَاذُ): يَأْخُذُ.'),
+  mkSentence('s31', 'd27-34', 27, 'أَمْسَحُ الْكِتَابَةَ فِي السَّبُّورَةِ', 'بِالطَّلَّاسَةِ', '.', ['بِالْمِبْرَاةِ', 'بِالْجَرَسِ'], 'Aku menghapus tulisan di papan tulis dengan penghapus.', 'Alat menghapus papan tulis: الطَّلَّاسَةُ.'),
+  mkSentence('s32', 'd27-34', 31, 'الْخَادِمُ', 'يَكْنُسُ', 'سَاحَةَ الْمَدْرَسَةِ .', ['يَفْتَحُ', 'يَقْرَأُ'], 'Pelayan menyapu halaman sekolah.', 'يَكْنُسُ = menyapu.'),
+  mkSentence('s33', 'd27-34', 31, 'الْخَادِمُ يَفْتَحُ وَ', 'يُغْلِقُ', 'بَابَ الْمَدْرَسَةِ .', ['يَكْنُسُ', 'يَضَعُ'], 'Pelayan membuka dan menutup pintu sekolah.', 'Lawan dari يَفْتَحُ (membuka) adalah يُغْلِقُ (menutup).'),
+  mkSentence('s34', 'd27-34', 29, 'هَذَا الصَّبَاحَ', 'أَتَعَلَّمُ', 'الْقِرَاءَةَ .', ['تَتَعَلَّمُ', 'يَتَعَلَّمُ'], 'Pagi ini aku belajar membaca.', 'Untuk أَنَا, fi\'il diawali أ: أَتَعَلَّمُ.'),
+  mkSentence('s35', 'd27-34', 29, 'الْأُسْتَاذُ', 'يُعَلِّمُ', 'الْحِسَابَ هَذَا الصَّبَاحَ .', ['يَتَعَلَّمُ', 'يَقُومُ'], 'Guru mengajar berhitung pagi ini.', 'يُعَلِّمُ = mengajar, يَتَعَلَّمُ = belajar.'),
+  mkSentence('s36', 'd27-34', 33, '', 'اِفْتَحِ', 'الْبَابَ يَا فَائِزُ !', ['اِفْتَحْ', 'أَفْتَحُ'], 'Bukalah pintu, hai Faiz!', 'Kata perintah yang bertemu أَلْ diberi kasrah di akhirnya: اِفْتَحِ الـ (kitab hal. 75).'),
+  mkSentence('s37', 'd27-34', 34, 'نَحْنُ', 'نَمْشِي', 'فِي الشَّارِعِ .', ['أَمْشِي', 'تَمْشِي'], 'Kita berjalan di jalan raya.', 'Untuk نَحْنُ, fi\'il diawali ن.'),
+  mkSentence('s38', 'd27-34', 34, 'نَحْنُ', 'نَجْرِي', 'فِي الْمَيْدَانِ .', ['أَجْرِي', 'يَجْرِي'], 'Kita berlari di lapangan.', 'Untuk نَحْنُ, fi\'il diawali ن.')
+];
+
+/* -----------------------------------------------------------------------------
+   MODE 3 — BACA KISAH (percakapan/muhadatsah dari kitab; cuplikan kalimat per kalimat)
+   Penutur disebut pada terjemahan; teks Arab berisi ucapannya saja.
+   ----------------------------------------------------------------------------- */
+const READING_PASSAGES = [
+  {
+    id: 'r6', group: 'd1-6', bab: 'Dars 6', title: 'الدَّرْسُ السَّادِسُ',
+    subtitle: 'Dars 6 — Percakapan Ahmad & Hamid (cuplikan)',
+    lines: [
+      { ar: 'مَا هَذَا ؟', id: 'Ahmad: Apa ini?' },
+      { ar: 'هَذَا كِتَابٌ .', id: 'Hamid: Ini kitab.' },
+      { ar: 'هَلْ هَذَا دَفْتَرٌ ؟', id: 'Ahmad: Apakah ini buku tulis?' },
+      { ar: 'لَا ، هَذَا كِتَابٌ .', id: 'Hamid: Bukan, ini kitab.' },
+      { ar: 'أَيْنَ الْكِتَابُ ؟', id: 'Ahmad: Di mana kitab itu?' },
+      { ar: 'الْكِتَابُ عَلَى الْمَكْتَبِ .', id: 'Hamid: Kitab itu di atas bangku.' },
+      { ar: 'هَلِ الْكِتَابُ تَحْتَ الْمَكْتَبِ ؟', id: 'Ahmad: Apakah kitab itu di bawah bangku?' },
+      { ar: 'لَا ، الْكِتَابُ عَلَى الْمَكْتَبِ .', id: 'Hamid: Tidak, kitab itu di atas bangku.' }
+    ]
+  },
+  {
+    id: 'r9', group: 'd7-9', bab: 'Dars 9', title: 'الدَّرْسُ التَّاسِعُ',
+    subtitle: 'Dars 9 — Percakapan Rafat & Nu\'man (cuplikan)',
+    lines: [
+      { ar: 'مَا هَذِهِ ؟', id: 'Rafat: Apa ini?' },
+      { ar: 'هَذِهِ مِسْطَرَةٌ .', id: 'Nu\'man: Ini penggaris.' },
+      { ar: 'هَلْ هَذِهِ مِمْسَحَةٌ ؟', id: 'Rafat: Apakah ini karet penghapus?' },
+      { ar: 'لَا ، هَذِهِ مِسْطَرَةٌ .', id: 'Nu\'man: Bukan, ini penggaris.' },
+      { ar: 'أَيْنَ الْمِسْطَرَةُ ؟', id: 'Rafat: Di mana penggaris itu?' },
+      { ar: 'الْمِسْطَرَةُ فِي الدُّولَابِ .', id: 'Nu\'man: Penggaris itu di dalam almari.' },
+      { ar: 'هَلِ الْمِسْطَرَةُ عَلَى الْمَكْتَبِ ؟', id: 'Rafat: Apakah penggaris itu di atas bangku?' },
+      { ar: 'لَا ، الْمِسْطَرَةُ فِي الدُّولَابِ .', id: 'Nu\'man: Tidak, penggaris itu di dalam almari.' }
+    ]
+  },
+  {
+    id: 'r20', group: 'd15-20', bab: 'Dars 20', title: 'الدَّرْسُ الْعِشْرُونَ',
+    subtitle: 'Dars 20 — Percakapan Muhammad & Ahmad (cuplikan)',
+    lines: [
+      { ar: 'السَّلَامُ عَلَيْكُمْ', id: 'Muhammad: Salam sejahtera atas kalian.' },
+      { ar: 'وَعَلَيْكُمُ السَّلَامُ وَرَحْمَةُ اللهِ .', id: 'Ahmad: Dan atas kalian salam serta rahmat Allah.' },
+      { ar: 'أَنَا مُحَمَّدٌ . مَنْ أَنْتَ ؟', id: 'Muhammad: Aku Muhammad. Siapa engkau?' },
+      { ar: 'أَنَا أَحْمَدُ .', id: 'Ahmad: Aku Ahmad.' },
+      { ar: 'هَلْ تَقْرَأُ الْكِتَابَ ؟', id: 'Muhammad: Apakah engkau membaca kitab?' },
+      { ar: 'لَا ، بَلْ أَقْرَأُ الْقُرْآنَ .', id: 'Muhammad: Tidak, tetapi aku membaca Al Qur\'an.' },
+      { ar: 'أَيْنَ تَقْرَأُ الْقُرْآنَ ؟', id: 'Ahmad: Di mana engkau membaca Al Qur\'an?' },
+      { ar: 'أَقْرَأُ الْقُرْآنَ فِي الْمَدْرَسَةِ .', id: 'Muhammad: Aku membaca Al Qur\'an di sekolah.' },
+      { ar: 'أَيْنَ الْمَدْرَسَةُ ؟', id: 'Ahmad: Di mana sekolah itu?' },
+      { ar: 'الْمَدْرَسَةُ أَمَامَ الْمَسْجِدِ .', id: 'Muhammad: Sekolah itu di muka masjid.' }
+    ]
+  },
+  {
+    id: 'r22', group: 'd21-26', bab: 'Dars 22', title: 'الدَّرْسُ الثَّانِي وَالْعِشْرُونَ',
+    subtitle: 'Dars 22 — Percakapan Hamid & Mahmud (cuplikan)',
+    lines: [
+      { ar: 'السَّلَامُ عَلَيْكُمْ', id: 'Hamid: Salam sejahtera atas kalian.' },
+      { ar: 'وَعَلَيْكُمُ السَّلَامُ وَرَحْمَةُ اللهِ .', id: 'Mahmud: Dan atas kalian salam serta rahmat Allah.' },
+      { ar: 'أَهْلًا وَسَهْلًا .', id: 'Hamid: Selamat datang.' },
+      { ar: 'أَهْلًا بِكُمْ .', id: 'Mahmud: Selamat jumpa.' },
+      { ar: 'هَلْ أَنْتَ مَحْمُودٌ ؟', id: 'Hamid: Apakah engkau Mahmud?' },
+      { ar: 'نَعَمْ ، أَنَا مَحْمُودٌ .', id: 'Mahmud: Ya, aku Mahmud.' },
+      { ar: 'مَنْ هَذَا ؟', id: 'Hamid: Siapa ini?' },
+      { ar: 'هَذَا فَائِزٌ ، هُوَ تِلْمِيذٌ .', id: 'Mahmud: Ini Faiz, dia seorang murid.' },
+      { ar: 'هَلْ هُوَ يَقْرَأُ الْكِتَابَ ؟', id: 'Hamid: Apakah dia membaca kitab?' },
+      { ar: 'لَا ، هُوَ لَا يَقْرَأُ الْكِتَابَ .', id: 'Mahmud: Tidak, dia tidak membaca kitab.' }
+    ]
+  },
+  {
+    id: 'r24', group: 'd21-26', bab: 'Dars 24', title: 'الدَّرْسُ الرَّابِعُ وَالْعِشْرُونَ',
+    subtitle: 'Dars 24 — Percakapan Rafat & Nu\'man (cuplikan)',
+    lines: [
+      { ar: 'السَّلَامُ عَلَيْكُمْ', id: 'Rafat: Salam sejahtera atas kalian.' },
+      { ar: 'وَعَلَيْكُمُ السَّلَامُ وَرَحْمَةُ اللهِ .', id: 'Nu\'man: Dan atas kalian salam serta rahmat Allah.' },
+      { ar: 'أَهْلًا وَسَهْلًا .', id: 'Rafat: Selamat datang.' },
+      { ar: 'أَهْلًا بِكُمْ .', id: 'Nu\'man: Selamat jumpa.' },
+      { ar: 'كَيْفَ حَالُكَ ؟', id: 'Rafat: Bagaimana keadaanmu?' },
+      { ar: 'الْحَمْدُ لِلَّهِ بِخَيْرٍ', id: 'Nu\'man: Alhamdulillah, baik.' },
+      { ar: 'مَنْ هَذَا يَا نُعْمَانُ ؟', id: 'Rafat: Siapa ini, hai Nu\'man?' },
+      { ar: 'هَذَا لُطْفِي .', id: 'Nu\'man: Ini Luthfi.' },
+      { ar: 'هَلْ هُوَ أُسْتَاذٌ ؟', id: 'Rafat: Apakah dia guru?' },
+      { ar: 'لَا ، بَلْ هُوَ تِلْمِيذٌ .', id: 'Nu\'man: Bukan, tetapi dia murid.' }
+    ]
+  },
+  {
+    id: 'r26', group: 'd21-26', bab: 'Dars 26', title: 'الدَّرْسُ السَّادِسُ وَالْعِشْرُونَ',
+    subtitle: 'Dars 26 — Percakapan Faiz & Luthfi (cuplikan)',
+    lines: [
+      { ar: 'السَّلَامُ عَلَيْكُمْ .', id: 'Faiz: Salam sejahtera atas kalian.' },
+      { ar: 'وَعَلَيْكُمُ السَّلَامُ وَرَحْمَةُ اللهِ .', id: 'Luthfi: Dan atas kalian salam serta rahmat Allah.' },
+      { ar: 'كَيْفَ حَالُكَ ، يَا لُطْفِي ؟', id: 'Faiz: Bagaimana keadaanmu, hai Luthfi?' },
+      { ar: 'الْحَمْدُ لِلَّهِ بِخَيْرٍ .', id: 'Luthfi: Alhamdulillah, baik.' },
+      { ar: 'مِنْ أَيْنَ أَنْتَ يَا لُطْفِي ؟', id: 'Faiz: Dari mana engkau, hai Luthfi?' },
+      { ar: 'مِنَ الْبَيْتِ يَا فَائِزُ .', id: 'Luthfi: Dari rumah, hai Faiz.' },
+      { ar: 'إِلَى أَيْنَ تَذْهَبُ ، يَا لُطْفِي ؟', id: 'Faiz: Ke mana engkau pergi, hai Luthfi?' },
+      { ar: 'أَذْهَبُ إِلَى الْمَدْرَسَةِ ، يَا فَائِزُ .', id: 'Luthfi: Aku pergi ke sekolah, hai Faiz.' },
+      { ar: 'هَلْ تَدْخُلُ الْقِسْمَ فِي الْمَدْرَسَةِ ؟', id: 'Faiz: Apakah engkau masuk kelas di sekolah?' },
+      { ar: 'نَعَمْ ، أَدْخُلُ الْقِسْمَ فِي الْمَدْرَسَةِ .', id: 'Luthfi: Ya, aku masuk kelas di sekolah.' }
+    ]
+  },
+  {
+    id: 'r28', group: 'd27-34', bab: 'Dars 28', title: 'الدَّرْسُ الثَّامِنُ وَالْعِشْرُونَ',
+    subtitle: 'Dars 28 — Percakapan Unais & Anas (cuplikan)',
+    lines: [
+      { ar: 'صَبَاحُ الْخَيْرِ .', id: 'Unais: Selamat pagi.' },
+      { ar: 'صَبَاحُ السُّرُورِ .', id: 'Anas: Selamat pagi.' },
+      { ar: 'هَلْ تَدْخُلُ الْمَدْرَسَةَ يَا أَنَسُ ؟', id: 'Unais: Apakah engkau masuk sekolah, hai Anas?' },
+      { ar: 'نَعَمْ ، أَدْخُلُ الْمَدْرَسَةَ .', id: 'Anas: Ya, aku masuk sekolah.' },
+      { ar: 'هَلْ تَعْرِفُ أَيْنَ الطَّلَّاسَةُ ؟', id: 'Unais: Tahukah engkau di mana penghapus itu?' },
+      { ar: 'نَعَمْ ، أَعْرِفُ : الطَّلَّاسَةُ ، وَالْجَرَسُ وَالطَّبَاشِيرُ فِي الدُّولَابِ .', id: 'Anas: Ya, aku tahu: penghapus, bel, dan kapur tulis ada di dalam almari.' },
+      { ar: 'هَلْ تَخْرُجُ مِنَ الْقِسْمِ وَتَرْجِعُ إِلَى الْبَيْتِ ؟', id: 'Unais: Apakah engkau keluar dari kelas dan pulang ke rumah?' },
+      { ar: 'نَعَمْ ، أَخْرُجُ مِنَ الْقِسْمِ وَأَرْجِعُ إِلَى الْبَيْتِ .', id: 'Anas: Ya, aku keluar dari kelas dan pulang ke rumah.' },
+      { ar: 'مَعَ السَّلَامَةِ !', id: 'Unais: Selamat berpisah!' },
+      { ar: 'إِلَى اللِّقَاءِ !', id: 'Anas: Sampai jumpa!' }
+    ]
+  },
+  {
+    id: 'r30', group: 'd27-34', bab: 'Dars 30', title: 'الدَّرْسُ الثَّلَاثُونَ',
+    subtitle: 'Dars 30 — Percakapan Ahmad & Muhammad (cuplikan)',
+    lines: [
+      { ar: 'صَبَاحُ الْخَيْرِ يَا مُحَمَّدُ !', id: 'Ahmad: Selamat pagi, hai Muhammad!' },
+      { ar: 'صَبَاحُ السُّرُورِ وَالْعَافِيَةِ يَا أَحْمَدُ .', id: 'Muhammad: Selamat pagi, hai Ahmad.' },
+      { ar: 'كَيْفَ حَالُكَ ؟', id: 'Ahmad: Bagaimana keadaanmu?' },
+      { ar: 'الْحَمْدُ لِلَّهِ ، طَيِّبٌ .', id: 'Muhammad: Alhamdulillah, baik.' },
+      { ar: 'مَاذَا تَعْمَلُ هَذَا الصَّبَاحَ ؟', id: 'Ahmad: Apa yang engkau kerjakan pagi ini?' },
+      { ar: 'أَذْهَبُ إِلَى الْمَدْرَسَةِ يَا أَحْمَدُ .', id: 'Muhammad: Aku pergi ke sekolah, hai Ahmad.' },
+      { ar: 'مَاذَا تَتَعَلَّمُ فِي الْمَدْرَسَةِ ؟', id: 'Ahmad: Apa yang engkau pelajari di sekolah?' },
+      { ar: 'أَتَعَلَّمُ الْكِتَابَةَ وَالْقِرَاءَةَ وَالْقُرْآنَ وَالْحِسَابَ .', id: 'Muhammad: Aku belajar menulis, membaca, Al Qur\'an, dan berhitung.' },
+      { ar: 'طَيِّبٌ . أَنَا أَرْجِعُ . مَعَ السَّلَامَةِ !', id: 'Ahmad: Baik. Aku pulang. Selamat berpisah!' },
+      { ar: 'إِلَى اللِّقَاءِ !', id: 'Muhammad: Sampai jumpa!' }
+    ]
+  }
+];
+
+/* -----------------------------------------------------------------------------
+   MODE 4 & 5 — TEBAK GAMBAR / KERETA CEPAT
+   Kosa kata benda dan warna dari daftar "مُفْرَدَاتُ الْكِتَابِ" (hal. 81–83).
+   Kelompok = Dars tempat kata itu pertama kali muncul di kitab.
+   ----------------------------------------------------------------------------- */
+const WORD_BANK = [
+  // Dars 1–6
+  { id: 'w01', group: 'd1-6', ar: 'كِتَابٌ', meaning: 'kitab', emoji: '📖' },
+  { id: 'w02', group: 'd1-6', ar: 'دَفْتَرٌ', meaning: 'buku tulis', emoji: '📓' },
+  { id: 'w03', group: 'd1-6', ar: 'قَلَمٌ', meaning: 'pena', emoji: '🖊️' },
+  // Dars 7–9
+  { id: 'w04', group: 'd7-9', ar: 'مِسْطَرَةٌ', meaning: 'penggaris', emoji: '📏' },
+  { id: 'w05', group: 'd7-9', ar: 'مِمْسَحَةٌ', meaning: 'karet penghapus', emoji: '🧽' },
+  { id: 'w06', group: 'd7-9', ar: 'مِحْفَظَةٌ', meaning: 'tas', emoji: '🎒' },
+  { id: 'w07', group: 'd7-9', ar: 'مِحْبَرَةٌ', meaning: 'tempat tinta', emoji: '🫙' },
+  { id: 'w08', group: 'd7-9', ar: 'دُولَابٌ', meaning: 'almari', emoji: '🗄️' },
+  // Dars 10–14
+  { id: 'w09', group: 'd10-14', ar: 'أَحْمَرُ', meaning: 'merah', emoji: '🔴' },
+  { id: 'w10', group: 'd10-14', ar: 'أَبْيَضُ', meaning: 'putih', emoji: '⚪' },
+  { id: 'w11', group: 'd10-14', ar: 'أَخْضَرُ', meaning: 'hijau', emoji: '🟢' },
+  { id: 'w12', group: 'd10-14', ar: 'أَصْفَرُ', meaning: 'kuning', emoji: '🟡' },
+  { id: 'w13', group: 'd10-14', ar: 'أَزْرَقُ', meaning: 'biru', emoji: '🔵' },
+  { id: 'w14', group: 'd10-14', ar: 'أَسْوَدُ', meaning: 'hitam', emoji: '⚫' },
+  { id: 'w15', group: 'd10-14', ar: 'بُنِّيٌّ', meaning: 'cokelat', emoji: '🟤' },
+  { id: 'w16', group: 'd10-14', ar: 'مِرْسَمٌ', meaning: 'pensil', emoji: '✏️' },
+  { id: 'w17', group: 'd10-14', ar: 'مِقْلَمَةٌ', meaning: 'kotak pena', emoji: '🧰' },
+  { id: 'w18', group: 'd10-14', ar: 'كُرْسِيٌّ', meaning: 'kursi', emoji: '🪑' },
+  { id: 'w19', group: 'd10-14', ar: 'جَرَسٌ', meaning: 'bel', emoji: '🔔' },
+  // Dars 15–20
+  { id: 'w20', group: 'd15-20', ar: 'أُسْتَاذٌ', meaning: 'guru', emoji: '👨‍🏫' },
+  { id: 'w21', group: 'd15-20', ar: 'تِلْمِيذٌ', meaning: 'murid', emoji: '🧒' },
+  { id: 'w22', group: 'd15-20', ar: 'قِرْطَاسٌ', meaning: 'kertas', emoji: '📄' },
+  { id: 'w23', group: 'd15-20', ar: 'الْقُرْآنُ', meaning: 'Al Qur\'an', emoji: '📗' },
+  { id: 'w24', group: 'd15-20', ar: 'مَدْرَسَةٌ', meaning: 'sekolah', emoji: '🏫' },
+  { id: 'w25', group: 'd15-20', ar: 'مَسْجِدٌ', meaning: 'masjid', emoji: '🕌' },
+  // Dars 21–26
+  { id: 'w26', group: 'd21-26', ar: 'لَوْحٌ', meaning: 'batu tulis', emoji: '🪨' },
+  { id: 'w27', group: 'd21-26', ar: 'طَبَاشِيرُ', meaning: 'kapur tulis', emoji: '🖍️' },
+  { id: 'w28', group: 'd21-26', ar: 'سَبُّورَةٌ', meaning: 'papan tulis', emoji: '🪧' },
+  { id: 'w29', group: 'd21-26', ar: 'بَيْتٌ', meaning: 'rumah', emoji: '🏠' },
+  // Dars 27–34
+  { id: 'w30', group: 'd27-34', ar: 'بَابٌ', meaning: 'pintu', emoji: '🚪' },
+  { id: 'w31', group: 'd27-34', ar: 'نَافِذَةٌ', meaning: 'jendela', emoji: '🪟' },
+  { id: 'w32', group: 'd27-34', ar: 'سَاحَةٌ', meaning: 'halaman', emoji: '🌳' },
+  { id: 'w33', group: 'd27-34', ar: 'خَادِمٌ', meaning: 'pelayan', emoji: '🧑‍🔧' },
+  { id: 'w34', group: 'd27-34', ar: 'شَارِعٌ', meaning: 'jalan raya', emoji: '🛣️' },
+  { id: 'w35', group: 'd27-34', ar: 'مَيْدَانٌ', meaning: 'lapangan', emoji: '🏟️' },
+  { id: 'w36', group: 'd27-34', ar: 'حِسَابٌ', meaning: 'hitung', emoji: '🧮' }
+];
 
 </script>
 <script>
 /* =============================================================================
-   Qira'ah Kids • Durusul Lughah — logika aplikasi (v4)
-   Data kurikulum ada di blok script sebelumnya (tidak diubah dari v2).
+   Qira'ah Kids • Madarijud Durus — logika aplikasi (v5)
+   Data kurikulum (kitab Madarijud Durus Jilid 1) ada di blok script sebelumnya.
    Alur: Lobby → Briefing → Ronde (HUD progres) → Kemenangan.
    Bintang hasil ronde baru disimpan saat ronde selesai (keluar di tengah = tidak disimpan).
    ============================================================================= */
@@ -1005,13 +1078,13 @@ const shuffle = (arr) => {
 };
 
 /* ---------- Konstanta ---------- */
-const STORAGE_KEY = 'qiraah_durusul_lughah_voice_v1'; // kunci lama dipertahankan agar progres v2/v3 tidak hilang
+const STORAGE_KEY = 'qiraah_durusul_lughah_voice_v1'; // kunci lama dipertahankan; progres bintang tetap terbaca
 const MODE_IDS = ['vocab', 'sentence', 'reading', 'image', 'pass'];
 const ROUND_SIZE = 5;          // jumlah soal Mufradat / Lengkapi / Tebak Gambar per ronde
 const IMAGE_TIME_MS = 15000;   // waktu per soal Tebak Gambar
 const PASS_TIME_MS = 8000;     // waktu per gambar di Kereta Cepat
 const PASS_ROUND_SIZE = 8;
-const PASS_WIN_MIN = 5;
+const passWinMin = (total) => Math.max(1, Math.ceil(total * 0.625)); // 5 dari 8 gambar
 const SPEECH_RATE = { normal: 0.95, slow: 0.72 };
 
 /* ---------- Definisi mode (tampilan lobby & briefing) ---------- */
@@ -1087,7 +1160,7 @@ const BADGES = [
   { id: 'bintang_qiraah', icon: '📖', name: "Bintang Qira'ah", desc: 'Selesaikan minimal 3 kalimat teks bacaan.', check: (s) => s.readingSolved >= 3 },
   { id: 'pemburu_gambar', icon: '🖼️', name: 'Pemburu Gambar', desc: 'Tebak 5 gambar dengan benar.', check: (s) => s.imageSolved >= 5 },
   { id: 'pembaca_lewat', icon: '🚂', name: 'Pembaca Lewat', desc: 'Baca 5 gambar yang lewat dengan benar.', check: (s) => s.passSolved >= 5 },
-  { id: 'juara_durusul', icon: '👑', name: 'Juara Durusul Lughah', desc: 'Kumpulkan 50 bintang dan raih streak 5 jawaban beruntun.', check: (s) => s.stars >= 50 && s.bestStreak >= 5 }
+  { id: 'juara_durusul', icon: '👑', name: 'Juara Madarij', desc: 'Kumpulkan 50 bintang dan raih streak 5 jawaban beruntun.', check: (s) => s.stars >= 50 && s.bestStreak >= 5 }
 ];
 const unlockedBadges = () => BADGES.filter((b) => b.check(state));
 
@@ -1414,6 +1487,9 @@ function openBriefing() {
   const m = modeDef(state.mode);
   PLAN = buildPlan(m.id);
   const chap = CHAPTER_FILTERS.find((c) => c.id === state.chapterFilter) || CHAPTER_FILTERS[0];
+  if (m.id === 'reading' && state.chapterFilter !== 'all' && !READING_PASSAGES.some((p) => p.group === state.chapterFilter)) {
+    showToast(`📖 ${chap.shortLabel} tidak memuat percakapan di kitab; teks diambil dari Dars lain`, 'amber');
+  }
   $('#brief-badge').textContent = `#${m.num} • Jilid ${state.jilid}`;
   $('#brief-hero').textContent = m.icon;
   $('#brief-ar').textContent = m.arabic;
@@ -1815,7 +1891,7 @@ function renderImage(stage) {
         <div class="timer-meta" style="color:#075985"><span>⏱️ Ayo cepat!</span><span>${IMAGE_TIME_MS / 1000} detik</span></div>
         <div class="timer-track" style="margin-bottom:12px" aria-hidden="true"><div class="timer-fill timer-run" style="--dur:${IMAGE_TIME_MS}ms;animation-delay:-${elapsed}ms"></div></div>`}
       <div class="q-art big ${answered && !gotIt ? 'shake' : 'animate-float'}" aria-label="Gambar"><span class="emoji">${cur.emoji}</span></div>
-      <p class="q-prompt">Apa nama benda ini dalam bahasa Arab?</p>
+      <p class="q-prompt">Apa kata Arab untuk gambar ini?</p>
       <div class="hint-box ${Q.hint ? '' : 'hidden'}">💡 Artinya: <strong>${esc(cur.meaning)}</strong></div>
     </div>
     <div class="opt-grid">${opts}</div>
@@ -1922,7 +1998,7 @@ function finishRound() {
   let earned = R.earned;
   let win = false;
   if (R.mode === 'pass') {
-    win = R.correct >= PASS_WIN_MIN;
+    win = R.correct >= passWinMin(R.total);
     if (win) earned += 5;
   }
   const ratio = R.total ? R.correct / R.total : 0;
@@ -1951,7 +2027,7 @@ function finishRound() {
   if (R.mode === 'pass') {
     title = win ? 'You Win! 🎉' : 'Hampir Berhasil!';
     ico = win ? '🏆' : '🚂';
-    sub = `Kamu membaca ${R.correct} dari ${R.total} gambar dengan benar.` + (win ? ' Bonus +5 ⭐ sudah ditambahkan!' : ` Butuh minimal ${PASS_WIN_MIN} bacaan benar untuk menang.`);
+    sub = `Kamu membaca ${R.correct} dari ${R.total} gambar dengan benar.` + (win ? ' Bonus +5 ⭐ sudah ditambahkan!' : ` Butuh minimal ${passWinMin(R.total)} bacaan benar untuk menang.`);
   }
   $('#v-trophy').textContent = ico;
   $('#v-ar').textContent = titles.ar;

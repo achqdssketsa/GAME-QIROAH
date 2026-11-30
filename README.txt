@@ -1,7 +1,41 @@
-QIRA'AH KIDS - DURUSUL LUGHAH PWA (v4)
-======================================
+QIRA'AH KIDS - MADARIJUD DURUS PWA (v5)
+=======================================
 
-YANG BARU DI V4
+YANG BARU DI V5: MATERI MENGACU KE KITAB MADARIJUD DURUS JILID 1
+-----------------------------------------------------------------
+Seluruh materi game kini bersumber dari kitab "مَدَارِجُ الدُّرُوسِ الْعَرَبِيَّةِ" Jilid 1
+karya Al-Hajj Muhammad Shabri 'Alawi (cetakan ke-38, 2004), berdasarkan berkas
+transkripsi madarij-durus-arabiyah-jilid1.txt (46 halaman). Materi lama dari kitab
+Durusul Lughah sudah diganti seluruhnya.
+
+Pilihan bab (Setelan > Pilih Bab (Dars)) mengikuti urutan Dars di kitab. Kitab memakai
+judul "الدَّرْسُ ..." (Dars 1-34) tanpa nama bab, jadi kelompoknya dibuat per rentang Dars:
+  Dars 1-6   : هَذَا، مَا، هَلْ، نَعَمْ، لَا، أَيْنَ، عَلَى، تَحْتَ (kitab, buku tulis, pena, bangku)
+  Dars 7-9   : هَذِهِ، فِي (penggaris, penghapus, tas, tempat tinta, almari)
+  Dars 10-14 : warna dan penggunaan أَلْ
+  Dars 15-20 : أَنَا/أَنْتَ/هُوَ + fi'il, مَاذَا، مَنْ، بِمَاذَا، بَلْ، أَمَامَ/وَرَاءَ
+  Dars 21-26 : عِنْدِي/عِنْدَكَ/عِنْدَهُ، جَانِبَ، مِنْ/إِلَى، يَذْهَبُ/يَرْجِعُ/يَدْخُلُ/يَخْرُجُ
+  Dars 27-34 : يَأْخُذُ/يَضَعُ/يَمْسَحُ، يُعَلِّمُ/يَتَعَلَّمُ، يَفْتَحُ/يُغْلِقُ/يَكْنُسُ, perintah, نَحْنُ
+
+Isi data (semua dari teks kitab):
+- Mufradat   : 66 frasa dari contoh kalimat tiap Dars (gambar berupa emoji).
+- Lengkapi   : 38 kalimat. Satu jawaban benar; pengecoh memakai bentuk yang salah jenis/orang.
+- Baca Kisah : 8 percakapan (Dars 6, 9, 20, 22, 24, 26, 28, 30), cuplikan 8-10 kalimat.
+                Dars 10-14 dan 27-34 yang tidak memuat percakapan mengambil teks dari Dars lain;
+                aplikasi memberi pemberitahuan di layar Briefing.
+- Tebak Gambar & Kereta Cepat : 36 kata benda dan warna dari daftar kosa kata kitab (hal. 81-83),
+                dikelompokkan menurut Dars tempat kata itu pertama muncul.
+Bab dengan kosa kata sedikit (misalnya Dars 1-6 hanya 3 kata) menghasilkan ronde yang lebih
+pendek; syarat menang Kereta Cepat menyesuaikan (sekitar 5 dari 8, atau 5/8 dari jumlah gambar).
+
+PERLU DICEK
+-----------
+Transkripsi kitab memuat tanda [?] pada bagian scan yang kurang jelas dan harakat kadang
+kurang pasti. Cuplikan percakapan sengaja dipilih dari bagian yang terbaca jelas. Mohon cocokkan
+dengan buku asli sebelum dipakai resmi. Terjemahan Indonesia pada percakapan ditulis ulang
+mengikuti arti pada kosa kata kitab. Pilihan emoji hanyalah ilustrasi pengganti gambar kitab.
+
+TAMPILAN (DIBAWA DARI V4)
 ---------------
 Tampilan dan alur game dibangun ulang mengikuti berkas desain "Game UI":
 - Lobby "Pilih Game": 5 kartu bergambar (#1-#5) dengan lencana bintang terbaik (★ 0/3 - ★ 3/3)
@@ -42,7 +76,7 @@ diberi tanda "segera" dan hanya menampilkan pemberitahuan. Tambahkan datanya
 ISI PAKET
 ---------
 index.html        Seluruh aplikasi dalam SATU file (HTML + CSS + JavaScript + data).
-sw.js             Service Worker untuk mode offline (cache: qiraah-kids-v4)
+sw.js             Service Worker untuk mode offline (cache: qiraah-kids-v5)
 manifest.json     Konfigurasi instalasi PWA
 icon.svg, icon-192.png, icon-512.png, icon-maskable-192.png, icon-maskable-512.png, icon-180.png
 
@@ -69,22 +103,7 @@ CATATAN PENTING
 - Mikrofon wajib lewat HTTPS (atau localhost) dan hanya aktif setelah tombol mikrofon ditekan.
 - Progres (bintang, streak, lencana) disimpan di perangkat (localStorage).
 - Jika versi lama masih tampil setelah pembaruan: tutup semua tab, buka lagi, lalu muat ulang
-  (tarik ke bawah). Cache lama (v3) dihapus otomatis oleh service worker v4.
-
-CATATAN MATERI (status verifikasi terhadap PDF)
------------------------------------------------
-Sumber: Lessons in Arabic Language, Book 1 (Syaikh Dr. V. 'Abdur-Raheem), Jilid 1.
-Pemetaan halaman kitab (nomor halaman tertulis di buku):
-- Hlm. 13-14 (Dars 1-3): kosakata WORD_BANK bab1-3 dan kalimat Dars 3 -- terverifikasi.
-- Hlm. 21-24 (Dars 4-5): huruf jar tempat (في/على) -- sesuai.
-- Hlm. 33-35 (Dars 6): isyarah muannats dan anggota tubuh -- kosakata WORD_BANK bab4-8 terverifikasi.
-- Hlm. 38-44 (Dars 7-9): isyarah dan kalimat tanya -- sebagian sesuai.
-- Hlm. 62 (Dars 11): teks "بيتي" -- READING_PASSAGES r1 sesuai (kalimat 1-3); kalimat 4 perlu dicek.
-- Hlm. 66-80 (Dars 13-20): jamak, mutsanna, dhamir, isyarah jauh/dekat -- pola sesuai,
-  contoh kalimat di aplikasi belum dicocokkan kata demi kata.
-- Dars 21-22 (teks "مَدْرَسَتِي" dan warna): belum diperiksa (halaman di luar pemeriksaan ini).
-- Dars 12, 14, 15 dst. belum ada di aplikasi.
-Periksa ulang sebelum dipakai secara resmi, terutama teks bacaan dan kalimat latihan.
+  (tarik ke bawah). Cache lama (v4) dihapus otomatis oleh service worker v5.
 
 CATATAN IKON (jika ikon terpasang masih putih/lama)
 ---------------------------------------------------
