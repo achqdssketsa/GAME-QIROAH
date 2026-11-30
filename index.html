@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Qira'ah Kids • Madarijud Durus (v5). Satu file: cukup buka atau unggah file ini bersama sw.js, manifest.json, dan ikon. -->
+<!-- Qira'ah Kids • Madarijud Durus (v6). Satu file: cukup buka atau unggah file ini bersama sw.js, manifest.json, dan ikon. -->
 <html lang="id">
 <head>
   <meta charset="UTF-8">
@@ -23,7 +23,7 @@
 
   <style>
 /* =====================================================================
-   Qira'ah Kids • Madarijud Durus — v5
+   Qira'ah Kids • Madarijud Durus — v6
    Gaya mengikuti berkas desain "Game UI" (tombol 3D, kartu bulat, HUD ringkas).
    Ditulis sebagai CSS biasa (tanpa Tailwind CDN) agar tetap jalan 100% offline.
    ===================================================================== */
@@ -452,6 +452,65 @@ p, h1, h2, h3 { margin: 0; }
 .success-card.fail { background: #fff1f2; border-color: #fda4af; color: #9f1239; }
 .btn-green.mic { box-shadow: 0 5px 0 #46a302, 0 8px 16px rgba(88, 204, 2, 0.3); }
 
+/* ---------- Peta Petualangan ---------- */
+.mode-card[data-mode="adventure"] { --bg1: #ccfbf1; --bg2: #fef9c3; --bd: #5eead4; --dk: #14b8a6; --ac: #0f766e; grid-column: span 2; aspect-ratio: auto; flex-direction: row; justify-content: space-between; padding: 12px 16px; background: linear-gradient(90deg, #ccfbf1, #fef9c3, #ffedd5); text-align: left; }
+.mode-card[data-mode="adventure"] .mode-art { margin: 0; }
+.mode-card[data-mode="adventure"] .mode-art svg { width: 84px; height: 58px; }
+.mode-card[data-mode="adventure"] .lvl { position: static; }
+.mode-card[data-mode="adventure"] .mode-ar { font-size: 20px; line-height: 1; }
+.mode-card[data-mode="adventure"] .mode-name { font-size: 16px; margin-top: 4px; }
+.mode-card[data-mode="adventure"].selected { transform: translateY(-3px) scale(1.02); }
+.mode-sub { font-size: 11px; font-weight: 800; color: #0f766e; margin-top: 2px; }
+.mode-card[data-mode="adventure"] .pass-right .stars-badge { display: block; }
+
+.hearts { font-size: 14px; letter-spacing: 1px; flex-shrink: 0; line-height: 1; }
+
+.map { padding: 12px 16px calc(24px + var(--safe-bottom)); gap: 12px; overflow-y: auto; }
+.map-top { display: flex; align-items: center; justify-content: space-between; }
+.map-stars { display: flex; align-items: center; gap: 4px; background: var(--amber-100); border: 2px solid var(--amber-300); border-radius: 12px; padding: 4px 10px; font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 13px; color: #78350f; }
+.map-title h2 { font-size: 20px; color: var(--indigo-950); line-height: 1.2; }
+.map-title p { font-size: 12px; font-weight: 800; color: var(--slate-500); margin-top: 2px; }
+.cover-card { background: rgba(255, 255, 255, 0.9); border: 2px solid #e0e7ff; border-radius: 20px; padding: 10px 12px; }
+.cover-head { display: flex; justify-content: space-between; font-size: 12px; font-weight: 800; color: #4338ca; margin-bottom: 8px; }
+.cover-row { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+.piece { aspect-ratio: 1; border-radius: 10px; background: #f1f5f9; border: 2px dashed #cbd5e1; display: flex; align-items: center; justify-content: center; font-size: 18px; opacity: 0.7; }
+.piece.on { background: linear-gradient(135deg, #fde68a, #fbbf24); border: 2px solid #f59e0b; opacity: 1; box-shadow: 0 2px 4px rgba(245, 158, 11, 0.35); }
+
+.map-path { position: relative; display: flex; flex-direction: column; gap: 18px; padding: 8px 0 8px; }
+.map-path::before { content: ''; position: absolute; top: 20px; bottom: 20px; left: 50%; width: 0; border-left: 4px dotted #bae6fd; transform: translateX(-50%); }
+.node-row { position: relative; display: flex; align-items: center; gap: 10px; z-index: 1; }
+.node-row.p0 { padding-left: 6%; }
+.node-row.p1 { padding-left: 38%; }
+.node-row.p2 { padding-left: 16%; }
+.node-row.p3 { padding-left: 46%; }
+.node-row.pc { justify-content: center; }
+.node { width: 64px; height: 64px; flex-shrink: 0; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 24px; color: #fff; background: #94a3b8; border: 4px solid #fff; box-shadow: 0 5px 0 #64748b, 0 8px 14px rgba(15, 23, 42, 0.2); transition: transform 0.12s; }
+.node:active:not(:disabled) { transform: translateY(4px); box-shadow: 0 1px 0 #64748b; }
+.node.open { background: linear-gradient(180deg, #ffaa2b, #ff9600); box-shadow: 0 5px 0 #cc7800, 0 8px 14px rgba(255, 150, 0, 0.35); animation: nodePulse 1.8s ease-in-out infinite; }
+.node.done { background: linear-gradient(180deg, #6ce00b, #58cc02); box-shadow: 0 5px 0 #46a302, 0 8px 14px rgba(88, 204, 2, 0.3); }
+.node.skipped { background: linear-gradient(180deg, #7dd3fc, #38bdf8); box-shadow: 0 5px 0 #0284c7; }
+.node.locked { background: #cbd5e1; color: #64748b; box-shadow: 0 5px 0 #94a3b8; }
+.node.boss { width: 84px; height: 84px; font-size: 38px; border-color: #fde68a; }
+.node.boss.open { background: linear-gradient(180deg, #fb7185, #e11d48); box-shadow: 0 6px 0 #9f1239, 0 10px 18px rgba(225, 29, 72, 0.35); }
+.node.boss.done { background: linear-gradient(180deg, #fbbf24, #f59e0b); box-shadow: 0 6px 0 #b45309; }
+@keyframes nodePulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.07); } }
+.node-info { background: rgba(255, 255, 255, 0.92); border: 2px solid #e2e8f0; border-radius: 14px; padding: 4px 10px; min-width: 0; }
+.node-ar { font-size: 16px; font-weight: 700; color: var(--slate-800); line-height: 1.7; white-space: nowrap; }
+.node-stars { font-size: 12px; font-weight: 800; color: #b45309; line-height: 1.2; }
+.node-note { font-size: 11px; font-weight: 800; color: var(--slate-500); line-height: 1.3; }
+.node-row.teaser { opacity: 0.55; }
+.node-row.teaser .node { width: 52px; height: 52px; font-size: 20px; }
+
+.post-guide { display: flex; gap: 10px; align-items: flex-start; margin-bottom: 10px; }
+.guide-emoji { width: 52px; height: 52px; flex-shrink: 0; border-radius: 50%; background: #fef3c7; border: 3px solid #fcd34d; display: flex; align-items: center; justify-content: center; font-size: 30px; }
+.guide-bubble { position: relative; background: #f0f9ff; border: 2px solid #bae6fd; border-radius: 16px; padding: 8px 12px; font-size: 13px; font-weight: 700; color: var(--slate-800); line-height: 1.5; }
+.guide-bubble b { display: block; font-size: 12px; color: #0369a1; font-weight: 800; }
+.post-steps { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.step-chip { font-size: 11px; font-weight: 800; padding: 4px 10px; border-radius: 999px; background: #eef2ff; color: #3730a3; border: 1px solid #c7d2fe; }
+.step-chip.boss { background: #fff1f2; color: #9f1239; border-color: #fecdd3; }
+.post-stars { font-size: 26px; text-align: center; margin: 4px 0 12px; letter-spacing: 4px; }
+.post-actions { display: flex; flex-direction: column; gap: 8px; }
+
   </style>
 </head>
 <body>
@@ -506,6 +565,7 @@ p, h1, h2, h3 { margin: 0; }
       <div class="progress-meta"><span id="ingame-mode">Mode Game</span><span id="ingame-step">Soal 1 / 5</span></div>
       <div class="progress-track"><div id="ingame-bar" class="progress-fill" style="width:20%"></div></div>
     </div>
+    <div id="ingame-hearts" class="hearts hidden" aria-label="Nyawa"></div>
     <div class="score-pill"><span aria-hidden="true">⭐</span><span id="ingame-score">+0</span></div>
   </header>
 
@@ -547,6 +607,23 @@ p, h1, h2, h3 { margin: 0; }
     <div class="brief-bottom">
       <button type="button" id="btn-brief-go" class="btn3d btn-orange btn-block"><span aria-hidden="true">🚀</span><span>AYO MULAI!</span></button>
     </div>
+  </section>
+
+  <!-- Peta Petualangan -->
+  <section id="screen-map" class="screen map hidden">
+    <div class="map-top">
+      <button type="button" id="btn-map-back" class="btn3d btn-white btn-sm"><span aria-hidden="true">⬅️</span><span>Lobi</span></button>
+      <div class="map-stars" title="Bintang di wilayah ini"><span aria-hidden="true">⭐</span><span id="map-stars">0</span><span>/</span><span id="map-max">18</span></div>
+    </div>
+    <div class="map-title">
+      <h2 class="display">🗺️ Wilayah 1 • Lembah Kitab</h2>
+      <p>Dars 1–6 • versi uji coba</p>
+    </div>
+    <div class="cover-card">
+      <div class="cover-head"><span>📘 Sampul Madarij</span><span id="cover-count">0/6</span></div>
+      <div id="map-cover" class="cover-row"></div>
+    </div>
+    <div id="map-path" class="map-path"></div>
   </section>
 
   <!-- 3. Gameplay -->
@@ -607,6 +684,11 @@ p, h1, h2, h3 { margin: 0; }
           </div>
         </div>
 
+        <div class="set-box set-row">
+          <div class="set-label"><span class="em" aria-hidden="true">🧑‍🏫</span><div><div class="set-name">Mode Guru</div><div class="set-desc">Buka semua pos &amp; bos di Peta Petualangan</div></div></div>
+          <button type="button" id="toggle-teacher" class="toggle" role="switch" aria-checked="false" aria-label="Mode guru"><span></span></button>
+        </div>
+
         <div class="set-box">
           <div class="set-label"><span class="em" aria-hidden="true">🔖</span><div><div class="set-name">Pilih Bab (Dars)</div><div class="set-desc">Soal diambil dari bab yang dipilih</div></div></div>
           <div id="chapter-chips" class="chips"></div>
@@ -639,6 +721,27 @@ p, h1, h2, h3 { margin: 0; }
       </div>
       <p class="modal-note">Kumpulkan bintang dan jawaban beruntun untuk membuka lencana semangat belajar bahasa Arab!</p>
       <div id="badge-list" class="badge-list"></div>
+    </div>
+  </div>
+
+  <!-- Modal pos peta -->
+  <div id="modal-post" class="backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="post-title">
+    <div class="modal amber">
+      <div class="modal-head">
+        <div class="modal-title"><span id="post-icon" class="em" aria-hidden="true">📍</span><h3 id="post-title" class="display" style="font-size:20px">Dars 1</h3></div>
+        <button type="button" class="btn3d btn-white x-btn" data-close="modal-post" aria-label="Tutup">✕</button>
+      </div>
+      <div class="post-guide">
+        <div id="post-guide-emoji" class="guide-emoji" aria-hidden="true">🧒</div>
+        <div class="guide-bubble"><b id="post-guide-name">Ahmad</b><p id="post-guide-say"></p></div>
+      </div>
+      <p id="post-theme" class="modal-note"></p>
+      <div id="post-steps" class="post-steps"></div>
+      <div id="post-stars" class="post-stars"></div>
+      <div class="post-actions">
+        <button type="button" id="btn-post-start" class="btn3d btn-orange btn-block" style="padding:14px;border-radius:16px;font-size:18px"><span aria-hidden="true">🚀</span><span>Mulai!</span></button>
+        <button type="button" id="btn-post-skip" class="btn3d btn-white btn-sm hidden" style="justify-content:center;width:100%"><span aria-hidden="true">⏭️</span><span>Lewati pos ini</span></button>
+      </div>
     </div>
   </div>
 
@@ -1055,10 +1158,72 @@ const WORD_BANK = [
   { id: 'w36', group: 'd27-34', ar: 'حِسَابٌ', meaning: 'hitung', emoji: '🧮' }
 ];
 
+/* =============================================================================
+   PETA PETUALANGAN — Wilayah 1 "Lembah Kitab" (Dars 1–6)
+   Butir tambahan di bawah mengikuti pola kalimat Dars 1–6 pada kitab Madarijud Durus
+   (hal. 5–12: هَذَا، مَا، هَلْ، نَعَمْ، لَا، أَيْنَ، عَلَى، تَحْتَ). Ikut juga dipakai mode biasa.
+   ============================================================================= */
+
+VOCAB_ITEMS.push(
+  mkVocab('va01', 'd1-6', 2, 'هَلْ هَذَا قَلَمٌ ؟', 'نَعَمْ ، هَذَا قَلَمٌ', 'Ya, ini pena', '🖊️'),
+  mkVocab('va02', 'd1-6', 2, 'هَلْ هَذَا دَفْتَرٌ ؟', 'نَعَمْ ، هَذَا دَفْتَرٌ', 'Ya, ini buku tulis', '📓'),
+  mkVocab('va03', 'd1-6', 3, 'هَلْ هَذَا كِتَابٌ ؟', 'لَا ، هَذَا قَلَمٌ', 'Bukan, ini pena', '🖊️'),
+  mkVocab('va04', 'd1-6', 4, 'أَيْنَ الْقَلَمُ ؟', 'الْقَلَمُ عَلَى الْمَكْتَبِ', 'Pena di atas bangku', '🖊️'),
+  mkVocab('va05', 'd1-6', 5, 'هَلِ الْمَكْتَبُ عَلَى الْقَلَمِ ؟', 'لَا ، الْمَكْتَبُ تَحْتَ الْقَلَمِ', 'Bukan, bangku di bawah pena', '⬇️')
+);
+
+SENTENCE_ITEMS.push(
+  mkSentence('a01', 'd1-6', 1, 'هَذَا', 'قَلَمٌ', '.', ['كِتَابٌ', 'دَفْتَرٌ'], 'Ini pena.', 'Dars 1: هَذَا + nama benda. Pena = قَلَمٌ.'),
+  mkSentence('a02', 'd1-6', 1, 'هَذَا', 'دَفْتَرٌ', '.', ['قَلَمٌ', 'كِتَابٌ'], 'Ini buku tulis.', 'Dars 1: Buku tulis = دَفْتَرٌ.'),
+  mkSentence('a03', 'd1-6', 2, 'هَلْ هَذَا قَلَمٌ ؟', 'نَعَمْ', '، هَذَا قَلَمٌ .', ['لَا', 'أَيْنَ'], 'Apakah ini pena? Ya, ini pena.', 'نَعَمْ berarti “ya”.'),
+  mkSentence('a04', 'd1-6', 2, 'هَلْ هَذَا كِتَابٌ ؟', 'نَعَمْ', '، هَذَا كِتَابٌ .', ['لَا', 'أَيْنَ'], 'Apakah ini kitab? Ya, ini kitab.', 'نَعَمْ berarti “ya”.'),
+  mkSentence('a05', 'd1-6', 2, 'هَلْ هَذَا دَفْتَرٌ ؟', 'نَعَمْ', '، هَذَا دَفْتَرٌ .', ['لَا', 'أَيْنَ'], 'Apakah ini buku tulis? Ya, ini buku tulis.', 'نَعَمْ berarti “ya”.'),
+  mkSentence('a06', 'd1-6', 3, 'هَلْ هَذَا كِتَابٌ ؟', 'لَا', '، هَذَا قَلَمٌ .', ['نَعَمْ', 'مَا'], 'Apakah ini kitab? Bukan, ini pena.', 'لَا berarti “bukan/tidak”.'),
+  mkSentence('a07', 'd1-6', 3, 'هَلْ هَذَا دَفْتَرٌ ؟', 'لَا', '، هَذَا كِتَابٌ .', ['نَعَمْ', 'مَا'], 'Apakah ini buku tulis? Bukan, ini kitab.', 'لَا berarti “bukan/tidak”.'),
+  mkSentence('a08', 'd1-6', 3, 'هَلْ هَذَا قَلَمٌ ؟', 'لَا', '، هَذَا دَفْتَرٌ .', ['نَعَمْ', 'مَا'], 'Apakah ini pena? Bukan, ini buku tulis.', 'لَا berarti “bukan/tidak”.'),
+  mkSentence('a09', 'd1-6', 4, '', 'أَيْنَ', 'الْكِتَابُ ؟', ['مَا', 'هَلْ'], 'Di mana kitab itu?', 'أَيْنَ berarti “di mana”.'),
+  mkSentence('a10', 'd1-6', 4, 'الْقَلَمُ', 'عَلَى', 'الْمَكْتَبِ .', ['تَحْتَ', 'أَيْنَ'], 'Pena itu di atas bangku.', 'عَلَى berarti “di atas”.'),
+  mkSentence('a11', 'd1-6', 5, 'هَلِ الْمَكْتَبُ', 'تَحْتَ', 'الْقَلَمِ ؟', ['عَلَى', 'أَيْنَ'], 'Apakah bangku itu di bawah pena?', 'تَحْتَ berarti “di bawah”.'),
+  mkSentence('a12', 'd1-6', 5, 'الْمَكْتَبُ', 'تَحْتَ', 'الدَّفْتَرِ .', ['عَلَى', 'أَيْنَ'], 'Bangku di bawah buku tulis.', 'تَحْتَ berarti “di bawah”.'),
+  mkSentence('a13', 'd1-6', 6, 'هَلِ الْكِتَابُ', 'تَحْتَ', 'الْمَكْتَبِ ؟', ['عَلَى', 'أَيْنَ'], 'Apakah kitab itu di bawah bangku?', 'تَحْتَ berarti “di bawah”.'),
+  mkSentence('a14', 'd1-6', 6, 'لَا ، الْكِتَابُ', 'عَلَى', 'الْمَكْتَبِ .', ['تَحْتَ', 'أَيْنَ'], 'Bukan, kitab itu di atas bangku.', 'عَلَى berarti “di atas”.')
+);
+
+/* Definisi wilayah. Kode butir: v… = Mufradat (suara), s…/a… = Lengkapi (ketuk), w… = Tebak Gambar (ketuk). */
+const ADV_REGIONS = [
+  {
+    id: 'r1',
+    name: 'Lembah Kitab',
+    group: 'd1-6',
+    label: 'Dars 1–6',
+    bossNeedRatio: 0.6, // bos wilayah terbuka bila ≥60% bintang pos terkumpul
+    posts: [
+      { n: 1, ar: 'هَذَا وَمَا', theme: 'Mengenal benda: هَذَا (ini) dan مَا (apa)', guide: { name: 'Ahmad', emoji: '🧒', say: 'Halo, aku Ahmad! Yuk kenali “هَذَا” (ini) dan “مَا” (apa).' },
+        kenalan: ['v01', 'v02'], latihan: ['a01', 'a02'], boss: ['w01', 'w02', 'w03'] },
+      { n: 2, ar: 'هَلْ وَنَعَمْ', theme: 'Bertanya dengan هَلْ, menjawab نَعَمْ', guide: { name: 'Hamid', emoji: '👦', say: 'Aku Hamid. Sekarang kita belajar bertanya “هَلْ” (apakah) dan menjawab “نَعَمْ” (ya).' },
+        kenalan: ['v04', 'va01'], latihan: ['a03', 'a04'], boss: ['a05', 'w02', 'w01'] },
+      { n: 3, ar: 'لَا', theme: 'Menjawab bukan dengan لَا', guide: { name: 'Ahmad', emoji: '🧒', say: 'Kalau jawabannya bukan, kita bilang “لَا”. Ayo coba!' },
+        kenalan: ['v05', 'va03'], latihan: ['a06', 'a07'], boss: ['a08', 'w03', 'a05'] },
+      { n: 4, ar: 'أَيْنَ وَعَلَى', theme: 'أَيْنَ (di mana) dan عَلَى (di atas)', guide: { name: 'Hamid', emoji: '👦', say: '“أَيْنَ” artinya di mana, “عَلَى” artinya di atas. Di mana kitabmu?' },
+        kenalan: ['v06', 'va04'], latihan: ['s01', 'a09'], boss: ['a10', 'w02', 'a06'] },
+      { n: 5, ar: 'تَحْتَ', theme: 'تَحْتَ (di bawah)', guide: { name: 'Ahmad', emoji: '🧒', say: 'Sekarang lawan dari “di atas”, yaitu “تَحْتَ” (di bawah)!' },
+        kenalan: ['v07', 'va05'], latihan: ['s02', 'a11'], boss: ['a12', 's01', 'w01'] },
+      { n: 6, ar: 'مُحَادَثَةٌ', theme: 'Percakapan Ahmad & Hamid (ulangan Dars 1–5)', guide: { name: 'Hamid', emoji: '👦', say: 'Saatnya percakapan kita! Ulangi semua pelajaran Dars 1–5.' },
+        kenalan: ['v05', 'v06'], latihan: ['s03', 's04'], boss: ['a13', 'a14', 'w03'] }
+    ],
+    boss: {
+      name: 'Penjaga Lembah Kitab',
+      emoji: '📚',
+      say: 'Aku Penjaga Lembah Kitab! Jawab 6 tantanganku. Kamu punya 3 nyawa ❤️',
+      items: ['s01', 's02', 's03', 'a13', 'w01', 'w02']
+    }
+  }
+];
+
 </script>
 <script>
 /* =============================================================================
-   Qira'ah Kids • Madarijud Durus — logika aplikasi (v5)
+   Qira'ah Kids • Madarijud Durus — logika aplikasi (v6)
    Data kurikulum (kitab Madarijud Durus Jilid 1) ada di blok script sebelumnya.
    Alur: Lobby → Briefing → Ronde (HUD progres) → Kemenangan.
    Bintang hasil ronde baru disimpan saat ronde selesai (keluar di tengah = tidak disimpan).
@@ -1124,7 +1289,8 @@ const defaultState = {
   stars: 0, streak: 0, bestStreak: 0, totalCorrect: 0,
   readingSolved: 0, imageSolved: 0, passSolved: 0,
   mode: 'vocab', chapterFilter: 'all',
-  sfx: true, speed: 'normal', jilid: 1, best: emptyBest()
+  sfx: true, speed: 'normal', jilid: 1, best: emptyBest(),
+  adv: {}, teacher: false
 };
 
 function loadState() {
@@ -1135,9 +1301,10 @@ function loadState() {
     const best = emptyBest();
     for (const k of MODE_IDS) best[k] = Math.min(3, Math.floor(num(p.best && p.best[k])));
     return {
+      adv: cleanAdv(p.adv), teacher: p.teacher === true,
       stars: num(p.stars), streak: num(p.streak), bestStreak: num(p.bestStreak), totalCorrect: num(p.totalCorrect),
       readingSolved: num(p.readingSolved), imageSolved: num(p.imageSolved), passSolved: num(p.passSolved),
-      mode: MODE_IDS.includes(p.mode) ? p.mode : 'vocab',
+      mode: (MODE_IDS.includes(p.mode) || p.mode === 'adventure') ? p.mode : 'vocab',
       chapterFilter: CHAPTER_FILTERS.some((c) => c.id === p.chapterFilter) ? p.chapterFilter : 'all',
       sfx: p.sfx !== false,
       speed: p.speed === 'slow' ? 'slow' : 'normal',
@@ -1147,6 +1314,20 @@ function loadState() {
   } catch (e) {
     return { ...defaultState, best: emptyBest() };
   }
+}
+function cleanAdv(a) {
+  const out = {};
+  for (const r of ADV_REGIONS) {
+    const src = (a && a[r.id]) || {};
+    const posts = {};
+    for (const p of r.posts) {
+      const s = (src.posts && src.posts[p.n]) || {};
+      posts[p.n] = { stars: Math.min(3, Math.floor(num(s.stars))), attempts: Math.floor(num(s.attempts)), skipped: s.skipped === true };
+    }
+    const b = src.boss || {};
+    out[r.id] = { posts, boss: { stars: Math.min(3, Math.floor(num(b.stars))), done: b.done === true, attempts: Math.floor(num(b.attempts)) } };
+  }
+  return out;
 }
 let state = loadState();
 function saveState() {
@@ -1386,7 +1567,7 @@ function syncHUD() {
 }
 
 /* ---------- Navigasi layar ---------- */
-const SCREENS = ['lobby', 'briefing', 'play', 'victory'];
+const SCREENS = ['lobby', 'briefing', 'map', 'play', 'victory'];
 function show(name) {
   clearTimers();
   stopListening();
@@ -1400,15 +1581,29 @@ function show(name) {
 function backToLobby() {
   AudioFX.click();
   R = null;
+  LAST_ADV = null;
   show('lobby');
   renderLobby();
   syncHUD();
 }
 
 /* ---------- Lobby ---------- */
+const ADV_ART = '<svg viewBox="0 0 100 70"><rect x="8" y="8" width="84" height="54" rx="10" fill="#FEF3C7" stroke="#F59E0B" stroke-width="3"/><path d="M20 48 C34 20 48 56 62 30 S78 26 80 22" fill="none" stroke="#0D9488" stroke-width="3" stroke-dasharray="5 5" stroke-linecap="round"/><circle cx="20" cy="48" r="6" fill="#10B981"/><path d="M80 12 V28" stroke="#DC2626" stroke-width="3" stroke-linecap="round"/><path d="M80 12 L93 17 L80 22 Z" fill="#EF4444"/></svg>';
+
 function renderLobby() {
   const grid = $('#mode-grid');
-  grid.innerHTML = MODES.map((m) => {
+  const advR = ADV_REGIONS[0];
+  const advSel = state.mode === 'adventure';
+  const advCard = `
+    <button type="button" class="mode-card ${advSel ? 'selected' : ''}" data-mode="adventure" aria-pressed="${advSel}" aria-label="Peta Petualangan">
+      <div class="pass-left">
+        <span class="lvl">BARU</span>
+        <div class="mode-art">${ADV_ART}</div>
+        <div class="pass-text"><div class="mode-ar ar">رِحْلَةٌ</div><h3 class="mode-name">Peta Petualangan</h3><p class="mode-sub">${advR.label} • uji coba</p></div>
+      </div>
+      <div class="pass-right">${advSel ? '<span class="check-badge" aria-hidden="true">✓</span>' : `<span class="stars-badge" aria-hidden="true">⭐ ${regionStars(advR)}/${regionMax(advR)}</span>`}</div>
+    </button>`;
+  grid.innerHTML = advCard + MODES.map((m) => {
     const sel = m.id === state.mode;
     const stars = state.best[m.id] || 0;
     const badge = sel
@@ -1440,7 +1635,7 @@ function renderLobby() {
     saveState();
     renderLobby();
   }));
-  const m = modeDef(state.mode);
+  const m = advSel ? { icon: '🗺️', title: 'Peta Petualangan' } : modeDef(state.mode);
   $('#dock-icon').textContent = m.icon;
   $('#dock-label').textContent = `START • ${m.title}`;
 }
@@ -1450,8 +1645,9 @@ let PLAN = null;
 let readCursor = 0;
 
 function filterByChapter(items) {
-  if (state.chapterFilter === 'all') return items;
-  const f = items.filter((i) => i.group === state.chapterFilter);
+  const g = (R && R.group) ? R.group : state.chapterFilter; // dalam Peta Petualangan, grup mengikuti wilayah
+  if (g === 'all') return items;
+  const f = items.filter((i) => i.group === g);
   return f.length ? f : items;
 }
 
@@ -1506,7 +1702,7 @@ function openBriefing() {
 /* ---------- Ronde ---------- */
 let R = null; // ronde berjalan
 let Q = null; // soal berjalan
-const timers = { image: null, pass: null, advance: null };
+const timers = { image: null, pass: null, advance: null, fail: null };
 function clearTimers() {
   for (const k of Object.keys(timers)) {
     if (timers[k]) { clearTimeout(timers[k]); timers[k] = null; }
@@ -1515,6 +1711,7 @@ function clearTimers() {
 
 function startRound(plan) {
   clearTimers();
+  LAST_ADV = null;
   if (plan.id === 'reading') readCursor += 1;
   R = {
     mode: plan.id, items: plan.items, total: plan.items.length, passage: plan.passage,
@@ -1532,7 +1729,12 @@ function beginQuestion() {
   stopListening();
   V.transcript = '';
   V.feedback = null;
-  Q = { item: R.items[R.idx], mistake: false, hint: false, answered: false, phase: 'choose', wrongOpts: [], arrived: true };
+  const entry = R.adv ? R.items[R.idx] : null;
+  if (entry) {
+    R.mode = entry.mode;
+    if (entry.step !== R.lastStep) { R.lastStep = entry.step; stepBanner(entry.step); }
+  }
+  Q = { item: entry ? entry.item : R.items[R.idx], mistake: false, hint: false, answered: false, phase: 'choose', wrongOpts: [], arrived: true };
   if (R.mode === 'image') setupImage();
   if (R.mode === 'pass') setupPass();
   updateGameHUD();
@@ -1541,7 +1743,33 @@ function beginQuestion() {
   window.scrollTo(0, 0);
 }
 
+function updateHearts() {
+  const el = $('#ingame-hearts');
+  if (!R || R.hearts === null || R.hearts === undefined) { el.classList.add('hidden'); return; }
+  el.classList.remove('hidden');
+  el.textContent = '❤️'.repeat(R.hearts) + '🖤'.repeat(Math.max(0, ADV_HEARTS - R.hearts));
+}
+function stepBanner(step) {
+  if (step === 'boss' && R.hearts === null) R.hearts = ADV_HEARTS;
+  const text = {
+    kenalan: '👋 Tahap 1 • Kenalan: ucapkan frasanya',
+    latihan: '✏️ Tahap 2 • Latihan: pilih jawaban yang tepat',
+    boss: `👹 Bos! Kamu punya ${ADV_HEARTS} nyawa ❤️`
+  }[step];
+  if (text) showToast(text, step === 'boss' ? 'rose' : 'indigo');
+}
 function updateGameHUD() {
+  if (R.adv) {
+    const e = R.items[R.idx];
+    const stepName = { kenalan: 'Kenalan', latihan: 'Latihan', boss: 'Bos' }[e.step];
+    $('#ingame-mode').textContent = `🗺️ ${R.adv.label} • ${stepName}`;
+    $('#ingame-step').textContent = `Soal ${R.idx + 1} / ${R.total}`;
+    $('#ingame-bar').style.width = `${Math.round(((R.idx + 1) / R.total) * 100)}%`;
+    $('#ingame-score').textContent = `+${R.earned}`;
+    updateHearts();
+    return;
+  }
+  $('#ingame-hearts').classList.add('hidden');
   const m = modeDef(R.mode);
   const pct = Math.min(100, Math.round(((R.idx + 1) / R.total) * 100));
   $('#ingame-mode').textContent = `${m.icon} ${m.title}`;
@@ -1552,6 +1780,7 @@ function updateGameHUD() {
 
 /* Poin & status jawaban */
 function award(n, key) {
+  if (R.dead) return;
   R.earned += n;
   R.streak += 1;
   R.bestStreak = Math.max(R.bestStreak, R.streak);
@@ -1562,6 +1791,7 @@ function award(n, key) {
   burst(12);
 }
 function bonus(n) {
+  if (R.dead) return;
   R.earned += n;
   $('#ingame-score').textContent = `+${R.earned}`;
   AudioFX.correct();
@@ -1571,6 +1801,16 @@ function wrong(soft = false) {
   R.streak = 0;
   if (!soft) Q.mistake = true;
   AudioFX.wrong();
+  // Peta Petualangan: salah saat bos mengurangi nyawa (salah ucapan suara tidak)
+  if (!soft && R.adv && R.hearts !== null && !R.dead) {
+    R.hearts = Math.max(0, R.hearts - 1);
+    updateHearts();
+    if (R.hearts === 0) {
+      R.dead = true;
+      clearTimeout(timers.fail);
+      timers.fail = setTimeout(() => finishAdventure(false), 1200);
+    }
+  }
 }
 function autoNext(ms = 1100) {
   clearTimeout(timers.advance);
@@ -1580,9 +1820,10 @@ function nextQuestion() {
   if (!R) return;
   clearTimers();
   stopListening();
+  if (R.dead) { finishAdventure(false); return; }
   if (!Q.mistake) R.correct += 1;
   R.idx += 1;
-  if (R.idx >= R.total) { finishRound(); return; }
+  if (R.idx >= R.total) { if (R.adv) finishAdventure(true); else finishRound(); return; }
   beginQuestion();
 }
 
@@ -1685,7 +1926,10 @@ function renderSentence(stage) {
   }).join('');
 
   let bottom = '';
-  if (phase === 'choose') {
+  const inBoss = R.hearts !== null && R.hearts !== undefined;
+  if (phase === 'choose' && inBoss) {
+    bottom = '';
+  } else if (phase === 'choose') {
     bottom = voiceHTML({ prompt: 'Atau ucapkan kata yang tepat / kalimat lengkapnya:', micLabel: 'Jawab dengan Suara', simLabel: 'Simulasi Suara' });
   } else if (phase === 'read') {
     bottom = voiceHTML({ prompt: 'Bonus +2 ⭐ — bacalah kalimat lengkapnya dengan lantang!', micLabel: 'Baca Kalimat Lengkap', simLabel: 'Lewati Bonus →', tone: 'green' });
@@ -1719,10 +1963,11 @@ function renderSentence(stage) {
       const i = Number(b.dataset.opt);
       if (s.options[i] === s.answer) {
         award(2);
-        Q.phase = 'read';
+        Q.phase = inBoss ? 'done' : 'read';
         V.feedback = null;
         speakArabic(full);
         renderQuestion();
+        if (inBoss) autoNext(1500);
       } else {
         Q.wrongOpts.push(i);
         wrong();
@@ -1881,7 +2126,7 @@ function renderImage(stage) {
       <div class="success-card ${gotIt ? '' : 'fail'}">${msg}</div>
       <button type="button" id="next-btn" class="btn3d btn-blue btn-block" style="padding:14px;border-radius:16px;font-size:18px">${last ? 'Lihat Hasil 🎉' : 'Gambar Berikutnya →'}</button>
       <div style="text-align:center">${speakBtnHTML('Dengarkan Kata Ini')}</div>
-      ${gotIt && !Q.bonus ? voiceHTML({ prompt: `Bonus +2 ⭐: ucapkan “${esc(cur.ar)}” dengan lantang!`, micLabel: 'Baca untuk Bonus', simLabel: 'Lewati Bonus', tone: 'purple' }) : ''}`;
+      ${gotIt && !Q.bonus && R.hearts === null ? voiceHTML({ prompt: `Bonus +2 ⭐: ucapkan “${esc(cur.ar)}” dengan lantang!`, micLabel: 'Baca untuk Bonus', simLabel: 'Lewati Bonus', tone: 'purple' }) : ''}`;
   }
 
   stage.innerHTML = `
@@ -1902,7 +2147,7 @@ function renderImage(stage) {
   $('#next-btn', stage)?.addEventListener('click', () => nextQuestion());
   if (!answered) {
     $$('.opt', stage).forEach((b) => b.addEventListener('click', () => imageChoose(Number(b.dataset.opt))));
-  } else if (gotIt && !Q.bonus) {
+  } else if (gotIt && !Q.bonus && R.hearts === null) {
     bindVoice(stage, {
       onResult: (cands) => {
         if (cands.some((c) => isArabicSpeechMatch(c, cur.ar))) {
@@ -2049,10 +2294,265 @@ function finishRound() {
     `<div class="fall-emoji" style="left:${5 + Math.random() * 88}%;top:${4 + Math.random() * 78}%;animation-delay:${(Math.random() * 0.8).toFixed(2)}s">${emojis[i % emojis.length]}</div>`
   ).join('');
 
+  $('#v-badge').textContent = '🎉 MISI SELESAI!';
+  $('#btn-again').textContent = '🔄 Main Lagi Mode Ini';
+  $('#btn-lobby').textContent = '🎮 Pilih Game Lain';
   show('victory');
   AudioFX.victory();
   burst(40);
   R = null;
+}
+
+
+/* ---------- PETA PETUALANGAN ---------- */
+const ADV_HEARTS = 3;
+let LAST_ADV = null;       // hasil pos/bos terakhir (untuk tombol di layar kemenangan)
+let POST_SEL = null;       // pos yang sedang dibuka di jendela pos
+const advRegion = () => ADV_REGIONS[0];
+
+function advRec(rid) {
+  if (!state.adv[rid]) state.adv[rid] = { posts: {}, boss: { stars: 0, done: false, attempts: 0 } };
+  return state.adv[rid];
+}
+function postRec(r, n) {
+  const rec = advRec(r.id);
+  if (!rec.posts[n]) rec.posts[n] = { stars: 0, attempts: 0, skipped: false };
+  return rec.posts[n];
+}
+const regionStars = (r) => r.posts.reduce((s, p) => s + (postRec(r, p.n).stars || 0), 0);
+const regionMax = (r) => r.posts.length * 3;
+const bossNeed = (r) => Math.ceil(regionMax(r) * r.bossNeedRatio);
+const postDone = (r, p) => { const pr = postRec(r, p.n); return pr.stars > 0 || pr.skipped; };
+const postOpen = (r, i) => state.teacher || i === 0 || postDone(r, r.posts[i - 1]);
+const bossOpen = (r) => state.teacher || regionStars(r) >= bossNeed(r);
+
+function advFind(id) {
+  if (id[0] === 'w') return WORD_BANK.find((x) => x.id === id);
+  if (id[0] === 'v') return VOCAB_ITEMS.find((x) => x.id === id);
+  return SENTENCE_ITEMS.find((x) => x.id === id);
+}
+const advMode = (id) => (id[0] === 'w' ? 'image' : id[0] === 'v' ? 'vocab' : 'sentence');
+function advQueue(ids, step) { return ids.map((id) => ({ mode: advMode(id), item: advFind(id), step })); }
+
+function openMap() {
+  LAST_ADV = null;
+  R = null;
+  show('map');
+  renderMap();
+  syncHUD();
+}
+
+function renderMap() {
+  const r = advRegion();
+  const rec = advRec(r.id);
+  $('#map-stars').textContent = regionStars(r);
+  $('#map-max').textContent = regionMax(r);
+
+  // Potongan sampul (satu potongan per wilayah; wilayah lain menyusul)
+  const pieces = 6;
+  const got = rec.boss.done ? 1 : 0;
+  $('#cover-count').textContent = `${got}/${pieces}`;
+  $('#map-cover').innerHTML = Array.from({ length: pieces }, (_, i) =>
+    `<span class="piece ${i < got ? 'on' : ''}" title="${i === 0 ? 'Wilayah 1' : 'Segera hadir'}">${i < got ? '📘' : '🧩'}</span>`).join('');
+
+  const rows = r.posts.map((p, i) => {
+    const pr = postRec(r, p.n);
+    const open = postOpen(r, i);
+    const done = pr.stars > 0;
+    const cls = done ? 'done' : pr.skipped ? 'skipped' : open ? 'open' : 'locked';
+    const stars = done ? '⭐'.repeat(pr.stars) + '☆'.repeat(3 - pr.stars) : pr.skipped ? 'dilewati' : open ? 'Ayo mulai!' : 'terkunci';
+    return `
+      <div class="node-row p${i % 4}">
+        <button type="button" class="node ${cls}" data-kind="post" data-i="${i}" aria-label="Dars ${p.n}${open ? '' : ' (terkunci)'}">${open ? p.n : '🔒'}</button>
+        <div class="node-info"><div class="node-ar ar">${esc(p.ar)}</div><div class="node-stars">Dars ${p.n} • ${stars}</div></div>
+      </div>`;
+  }).join('');
+
+  const bOpen = bossOpen(r);
+  const bCls = rec.boss.done ? 'done' : bOpen ? 'open' : 'locked';
+  const bossRow = `
+    <div class="node-row pc">
+      <button type="button" class="node boss ${bCls}" data-kind="boss" data-i="0" aria-label="Bos wilayah${bOpen ? '' : ' (terkunci)'}">${bOpen ? r.boss.emoji : '🔒'}</button>
+      <div class="node-info"><div class="node-ar ar" style="direction:ltr;font-family:Fredoka,Nunito,sans-serif">${esc(r.boss.name)}</div>
+        <div class="node-note">${rec.boss.done ? '⭐'.repeat(rec.boss.stars) + '☆'.repeat(3 - rec.boss.stars) : bOpen ? 'Hadapi bos!' : `Butuh ${bossNeed(r)} ⭐ (kamu ${regionStars(r)})`}</div></div>
+    </div>`;
+  const teaser = `
+    <div class="node-row pc teaser">
+      <button type="button" class="node locked" disabled aria-hidden="true">🔒</button>
+      <div class="node-info"><div class="node-note">Wilayah 2 • Dars 7–9<br>segera hadir</div></div>
+    </div>`;
+  $('#map-path').innerHTML = rows + bossRow + teaser;
+  $$('#map-path .node[data-kind]').forEach((b) => b.addEventListener('click', () => openPostModal(b.dataset.kind, Number(b.dataset.i))));
+}
+
+function openPostModal(kind, i) {
+  const r = advRegion();
+  const rec = advRec(r.id);
+  AudioFX.click();
+  let title, icon, theme, guide, steps, starsN = 0, canSkip = false, label = 'Mulai!';
+  if (kind === 'post') {
+    const p = r.posts[i];
+    if (!postOpen(r, i)) {
+      AudioFX.wrong();
+      showToast('🔒 Selesaikan pos sebelumnya dulu (atau lewati jika sulit)', 'amber');
+      return;
+    }
+    const pr = postRec(r, p.n);
+    title = `Dars ${p.n}`;
+    icon = '📍';
+    theme = p.theme;
+    guide = p.guide;
+    steps = [`<span class="step-chip">👋 Kenalan • ${p.kenalan.length}</span>`, `<span class="step-chip">✏️ Latihan • ${p.latihan.length}</span>`, `<span class="step-chip boss">👹 Bos kecil • ${p.boss.length} • ❤️×${ADV_HEARTS}</span>`];
+    starsN = pr.stars;
+    canSkip = pr.attempts > 0 && !postDone(r, p);
+    if (pr.stars > 0) label = 'Main Lagi';
+  } else {
+    if (!bossOpen(r)) {
+      AudioFX.wrong();
+      showToast(`🔒 Kumpulkan ${bossNeed(r)} ⭐ dari pos 1–${r.posts.length} (kamu punya ${regionStars(r)})`, 'amber');
+      return;
+    }
+    title = `Bos: ${r.boss.name}`;
+    icon = r.boss.emoji;
+    theme = `Gabungan ${r.boss.items.length} tantangan dari ${r.label}. Hati-hati, nyawamu hanya ${ADV_HEARTS}!`;
+    guide = { name: r.boss.name, emoji: r.boss.emoji, say: r.boss.say };
+    steps = [`<span class="step-chip boss">👹 ${r.boss.items.length} tantangan • ❤️×${ADV_HEARTS}</span>`];
+    starsN = rec.boss.stars;
+    if (rec.boss.done) label = 'Tantang Lagi';
+  }
+  POST_SEL = { kind, i };
+  $('#post-icon').textContent = icon;
+  $('#post-title').textContent = title;
+  $('#post-guide-emoji').textContent = guide.emoji;
+  $('#post-guide-name').textContent = guide.name;
+  $('#post-guide-say').textContent = guide.say;
+  $('#post-theme').textContent = theme;
+  $('#post-steps').innerHTML = steps.join('');
+  $('#post-stars').textContent = '⭐'.repeat(starsN) + '☆'.repeat(3 - starsN);
+  $('#btn-post-start').querySelector('span:last-child').textContent = label;
+  $('#btn-post-skip').classList.toggle('hidden', !canSkip);
+  openModal('modal-post');
+}
+
+function startAdventure(kind, i) {
+  const r = advRegion();
+  let queue, label;
+  if (kind === 'post') {
+    const p = r.posts[i];
+    queue = [...advQueue(p.kenalan, 'kenalan'), ...advQueue(p.latihan, 'latihan'), ...advQueue(p.boss, 'boss')];
+    label = `Dars ${p.n}`;
+    postRec(r, p.n).attempts += 1;
+  } else {
+    queue = shuffle(advQueue(r.boss.items, 'boss'));
+    label = 'Bos Wilayah';
+    advRec(r.id).boss.attempts += 1;
+  }
+  saveState();
+  clearTimers();
+  R = {
+    mode: queue[0].mode, items: queue, total: queue.length, passage: null,
+    idx: 0, earned: 0, correct: 0, streak: state.streak, bestStreak: state.bestStreak,
+    add: { totalCorrect: 0, readingSolved: 0, imageSolved: 0, passSolved: 0 },
+    passResults: [], trans: false,
+    group: r.group, hearts: null, dead: false, lastStep: null, adv: { kind, i, label }
+  };
+  LAST_ADV = { kind, i, success: false };
+  AudioFX.correct();
+  show('play');
+  beginQuestion();
+}
+
+function finishAdventure(success) {
+  if (!R || !R.adv) return;
+  clearTimers();
+  stopListening();
+  const r = advRegion();
+  const { kind, i } = R.adv;
+  const before = new Set(unlockedBadges().map((b) => b.id));
+  const earned = R.earned;
+  const total = R.total;
+  const correct = R.correct;
+  const hearts = R.hearts;
+  let stars = 0;
+  let pieceNew = false;
+
+  if (success) {
+    if (kind === 'post') {
+      const ratio = total ? correct / total : 0;
+      stars = ratio >= 0.8 ? 3 : ratio >= 0.5 ? 2 : 1;
+      const pr = postRec(r, r.posts[i].n);
+      pr.stars = Math.max(pr.stars, stars);
+      pr.skipped = false;
+    } else {
+      stars = Math.max(1, hearts || 1);
+      const b = advRec(r.id).boss;
+      pieceNew = !b.done;
+      b.done = true;
+      b.stars = Math.max(b.stars, stars);
+    }
+  }
+
+  state.stars += earned;
+  state.streak = R.streak;
+  state.bestStreak = Math.max(state.bestStreak, R.bestStreak);
+  for (const k of Object.keys(R.add)) state[k] = num(state[k]) + R.add[k];
+  saveState();
+  syncHUD();
+  const fresh = unlockedBadges().filter((b) => !before.has(b.id));
+
+  // Teks layar kemenangan
+  let ico, ar, title, sub;
+  if (!success) {
+    ico = '💔'; ar = 'حَاوِلْ مَرَّةً أُخْرَى'; title = 'Nyawa Habis!';
+    sub = 'Tenang, coba lagi ya! Bintang yang sudah kamu kumpulkan tetap tersimpan.';
+  } else if (kind === 'post') {
+    const p = r.posts[i];
+    ico = '🏆'; ar = stars === 3 ? 'أَحْسَنْتَ! مُمْتَازٌ' : stars === 2 ? 'جَيِّدٌ جِدًّا' : 'جَيِّدٌ';
+    title = `Dars ${p.n} Selesai!`;
+    sub = `Kamu menjawab ${correct} dari ${total} soal dengan tepat pada percobaan pertama.`;
+  } else {
+    ico = '👑'; ar = 'مُمْتَازٌ'; title = 'Bos Terkalahkan!';
+    sub = `Nyawa tersisa: ${'❤️'.repeat(hearts || 1)}. Kamu menaklukkan ${r.boss.name}!`;
+  }
+  $('#v-badge').textContent = '🗺️ PETA PETUALANGAN';
+  $('#v-trophy').textContent = ico;
+  $('#v-ar').textContent = ar;
+  $('#v-title').textContent = title;
+  $('#v-sub').textContent = sub;
+  $('#v-stars').innerHTML = [1, 2, 3].map((n) => `<span class="${n <= stars ? '' : 'off'}">⭐</span>`).join('');
+  $('#v-earned').textContent = `+${earned} ⭐`;
+  $('#v-streak').textContent = `${state.streak} 🔥`;
+  const notes = [];
+  if (pieceNew) notes.push('🧩 Potongan sampul Madarij didapat! (1/6)');
+  if (fresh.length) notes.push(`🏅 Lencana baru: ${fresh.map((b) => b.name).join(', ')}`);
+  const newEl = $('#v-new');
+  if (notes.length) { newEl.textContent = notes.join(' • '); newEl.classList.remove('hidden'); }
+  else newEl.classList.add('hidden');
+
+  // Tombol lanjut
+  let nextLabel, nextFn;
+  if (!success) {
+    nextLabel = '🔄 Coba Lagi'; nextFn = () => startAdventure(kind, i);
+  } else if (kind === 'post' && i < r.posts.length - 1) {
+    nextLabel = '➡️ Pos Berikutnya'; nextFn = () => startAdventure('post', i + 1);
+  } else if (kind === 'post' && bossOpen(r)) {
+    nextLabel = '👹 Hadapi Bos Wilayah'; nextFn = () => startAdventure('boss', 0);
+  } else {
+    nextLabel = '🗺️ Kembali ke Peta'; nextFn = openMap;
+  }
+  const mapOnly = nextFn === openMap; // tombol pertama sudah "Kembali ke Peta", jadi tombol kedua ke lobi
+  LAST_ADV = { kind, i, success, next: nextFn, second: mapOnly ? 'lobby' : 'map' };
+  $('#btn-again').textContent = nextLabel;
+  $('#btn-lobby').textContent = mapOnly ? '🎮 Ke Lobi' : '🗺️ Kembali ke Peta';
+
+  const layer = $('#fall-layer');
+  const emojis = success ? ['⭐', '🎉', '✨', '🎈', '🌟'] : ['💪', '📖', '✨'];
+  layer.innerHTML = Array.from({ length: success ? 16 : 6 }, (_, k) =>
+    `<div class="fall-emoji" style="left:${5 + Math.random() * 88}%;top:${4 + Math.random() * 78}%;animation-delay:${(Math.random() * 0.8).toFixed(2)}s">${emojis[k % emojis.length]}</div>`
+  ).join('');
+  R = null;
+  show('victory');
+  if (success) { AudioFX.victory(); burst(40); } else { AudioFX.wrong(); }
 }
 
 /* ---------- Setelan, lencana, keluar ---------- */
@@ -2062,6 +2562,7 @@ function closeModal(id) { $(`#${id}`).classList.add('hidden'); }
 function renderSettings() {
   const sfx = $('#toggle-sfx');
   sfx.setAttribute('aria-checked', String(state.sfx));
+  $('#toggle-teacher').setAttribute('aria-checked', String(state.teacher));
   $$('[data-speed]').forEach((b) => b.classList.toggle('on', b.dataset.speed === state.speed));
   $$('[data-jilid]').forEach((b) => b.classList.toggle('on', Number(b.dataset.jilid) === state.jilid));
   const cur = CHAPTER_FILTERS.find((c) => c.id === state.chapterFilter) || CHAPTER_FILTERS[0];
@@ -2097,8 +2598,8 @@ function renderBadges() {
 
 function resetProgress() {
   stopListening();
-  const keep = { mode: state.mode, chapterFilter: state.chapterFilter, sfx: state.sfx, speed: state.speed, jilid: state.jilid };
-  state = { ...defaultState, best: emptyBest(), ...keep };
+  const keep = { mode: state.mode, chapterFilter: state.chapterFilter, sfx: state.sfx, speed: state.speed, jilid: state.jilid, teacher: state.teacher };
+  state = { ...defaultState, best: emptyBest(), adv: cleanAdv({}), ...keep };
   saveState();
   syncHUD();
   renderLobby();
@@ -2147,11 +2648,33 @@ document.addEventListener('DOMContentLoaded', () => {
   renderLobby();
   renderSettings();
 
-  $('#btn-start').addEventListener('click', openBriefing);
+  $('#btn-start').addEventListener('click', () => { if (state.mode === 'adventure') { AudioFX.select(); openMap(); } else openBriefing(); });
+  $('#btn-map-back').addEventListener('click', backToLobby);
+  $('#btn-post-start').addEventListener('click', () => {
+    if (!POST_SEL) return;
+    const { kind, i } = POST_SEL;
+    closeModal('modal-post');
+    startAdventure(kind, i);
+  });
+  $('#btn-post-skip').addEventListener('click', () => {
+    if (!POST_SEL || POST_SEL.kind !== 'post') return;
+    const r = advRegion();
+    postRec(r, r.posts[POST_SEL.i].n).skipped = true;
+    saveState();
+    closeModal('modal-post');
+    renderMap();
+    showToast('⏭️ Pos dilewati — pos berikutnya terbuka', 'sky');
+  });
+  $('#toggle-teacher').addEventListener('click', () => {
+    state.teacher = !state.teacher;
+    saveState();
+    renderSettings();
+    showToast(state.teacher ? '🧑‍🏫 Mode Guru aktif: semua pos terbuka' : 'Mode Guru dimatikan', 'slate');
+  });
   $('#btn-brief-back').addEventListener('click', backToLobby);
   $('#btn-brief-go').addEventListener('click', () => startRound(PLAN || buildPlan(state.mode)));
-  $('#btn-again').addEventListener('click', () => startRound(buildPlan(state.mode)));
-  $('#btn-lobby').addEventListener('click', backToLobby);
+  $('#btn-again').addEventListener('click', () => { if (LAST_ADV && LAST_ADV.next) { AudioFX.click(); LAST_ADV.next(); } else startRound(buildPlan(state.mode)); });
+  $('#btn-lobby').addEventListener('click', () => { if (LAST_ADV && LAST_ADV.second !== 'lobby') { AudioFX.click(); openMap(); } else backToLobby(); });
 
   $('#btn-settings').addEventListener('click', () => { AudioFX.click(); renderSettings(); openModal('modal-settings'); });
   $('#btn-badges').addEventListener('click', () => { AudioFX.click(); renderBadges(); openModal('modal-badges'); });
@@ -2192,7 +2715,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
   $('#btn-exit').addEventListener('click', () => { AudioFX.click(); openModal('modal-exit'); });
   $('#btn-exit-stay').addEventListener('click', () => { AudioFX.click(); closeModal('modal-exit'); });
-  $('#btn-exit-go').addEventListener('click', () => { closeModal('modal-exit'); backToLobby(); });
+  $('#btn-exit-go').addEventListener('click', () => {
+    closeModal('modal-exit');
+    if (R && R.adv) { AudioFX.click(); openMap(); } else backToLobby();
+  });
 
   // Hentikan mikrofon & suara saat tab disembunyikan
   document.addEventListener('visibilitychange', () => {

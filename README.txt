@@ -1,7 +1,26 @@
-QIRA'AH KIDS - MADARIJUD DURUS PWA (v5)
+QIRA'AH KIDS - MADARIJUD DURUS PWA (v6)
 =======================================
 
-YANG BARU DI V5: MATERI MENGACU KE KITAB MADARIJUD DURUS JILID 1
+YANG BARU DI V6: PETA PETUALANGAN (VERSI UJI COBA, WILAYAH 1)
+------------------------------------------------------------
+Kartu "Peta Petualangan" di lobby membuka peta Wilayah 1 "Lembah Kitab" (Dars 1-6):
+- 6 pos (satu per Dars) + 1 bos wilayah (Penjaga Lembah Kitab).
+- Tiap pos terdiri dari 3 tahap: Kenalan (ucapkan frasa), Latihan (ketuk jawaban), dan
+  Bos kecil (3 soal ketuk dengan 3 nyawa). Nyawa habis = ulang pos; bintang yang sudah
+  dikumpulkan tetap tersimpan.
+- Bintang 1-3 per pos dari ketepatan percobaan pertama. Bos wilayah terbuka bila terkumpul
+  minimal 11 dari 18 bintang pos (60%). Menang melawan bos memberi potongan sampul Madarij (1/6).
+- Pos terbuka berurutan, tetapi pos yang sudah dicoba dan belum berhasil boleh dilewati
+  (tombol "Lewati pos ini"), supaya anak tidak macet.
+- Pemandu: Ahmad dan Hamid (tokoh percakapan Dars 6 di kitab).
+- Setelan > Mode Guru membuka semua pos dan bos (untuk kelas atau pengujian).
+- Wilayah 2 dst. baru tanda "segera hadir". Progres peta tersimpan di perangkat.
+- Butir soal tambahan Dars 1-6 mengikuti pola kalimat kitab dan ikut dipakai mode biasa
+  (Mufradat kini 71 frasa, Lengkapi 52 kalimat).
+Catatan: Dars 1-6 hanya memuat 3 kata benda (kitab, buku tulis, pena), jadi soal antar-pos
+sengaja banyak berulang sebagai latihan; isi akan lebih beragam di wilayah berikutnya.
+
+YANG BARU DI V5 (dibawa ke v6): MATERI MENGACU KE KITAB MADARIJUD DURUS JILID 1
 -----------------------------------------------------------------
 Seluruh materi game kini bersumber dari kitab "مَدَارِجُ الدُّرُوسِ الْعَرَبِيَّةِ" Jilid 1
 karya Al-Hajj Muhammad Shabri 'Alawi (cetakan ke-38, 2004), berdasarkan berkas
@@ -103,7 +122,7 @@ CATATAN PENTING
 - Mikrofon wajib lewat HTTPS (atau localhost) dan hanya aktif setelah tombol mikrofon ditekan.
 - Progres (bintang, streak, lencana) disimpan di perangkat (localStorage).
 - Jika versi lama masih tampil setelah pembaruan: tutup semua tab, buka lagi, lalu muat ulang
-  (tarik ke bawah). Cache lama (v4) dihapus otomatis oleh service worker v5.
+  (tarik ke bawah). Cache lama (v5) dihapus otomatis oleh service worker v6.
 
 CATATAN IKON (jika ikon terpasang masih putih/lama)
 ---------------------------------------------------
